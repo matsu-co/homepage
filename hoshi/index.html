@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ゆく星、くる星">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>ゆく星、くる星</title>
 <meta name="claude:search" content="夕暮れの空がどこまでも映り込む静かな水鏡の3D空間。背景は実際の夕焼けの写真。水面の平らな岩の島に降り立って歩ける。茅葺きの小屋のなかはアイソメトリックの部屋で、じじとばばが語らい、ろうそく・電灯・障子・お茶に触れられ、文机で往復書簡ができる。訪れた人はひかり・わたげ・流れ星・星の住人・蝶・鳥・花にことばを託して置き、その気配の一日をふりかえったり、遠くへ見送ったりできる。">
 <meta name="theme-color" content="#2a2238">
@@ -30,8 +36,9 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 
 <style>
 #ttl{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));z-index:5;margin:0;font-size:12px;font-weight:300;letter-spacing:.32em;color:var(--sub);transition:opacity 3s;pointer-events:none}
-#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);z-index:5;margin:0;font-size:12px;color:var(--sub);letter-spacing:.12em;white-space:nowrap;transition:opacity 2.5s;pointer-events:none}
-#season{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 22px);z-index:5;margin:0;font-size:11px;font-weight:300;letter-spacing:.2em;color:var(--sub);opacity:.55;pointer-events:none}
+#ttl img{display:block;width:92px;height:auto;opacity:.72;filter:drop-shadow(0 1px 4px rgba(0,0,0,.25))}
+#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);z-index:5;margin:0;font-size:12px;color:var(--sub);letter-spacing:.12em;white-space:normal;width:max-content;max-width:min(560px,78vw);text-align:center;line-height:1.7;transition:opacity 2.5s;pointer-events:none}
+#season{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 40px);z-index:5;margin:0;font-size:11px;font-weight:300;letter-spacing:.2em;color:var(--sub);opacity:.55;pointer-events:none}
 #home{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:6;font-size:11px;font-weight:300;letter-spacing:.18em;color:var(--sub);text-decoration:none;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.7;transition:opacity .4s}
 #home:hover,#home:focus-visible{opacity:1}
 @media (max-width:560px){body.in-room #bOut{left:max(14px,env(safe-area-inset-left));transform:none}}
@@ -64,10 +71,10 @@ body.ui-open .pill,body.ui-open #bGuide2{opacity:0;pointer-events:none}
 .guide p{margin:0;font-size:13.5px;line-height:1.85;color:rgba(255,242,230,.8)}
 body.ui-open #tools{opacity:0;pointer-events:none}
 </style>
-<p id="ttl">ゆく星、くる星</p>
+<p id="ttl"><img src="title.png" alt="ゆく星、くる星"></p>
 <p id="season" aria-live="polite"></p>
 <a id="home" href="https://matsushimachihiro.com/" target="_top" rel="noopener">いつものサイトへ</a>
-<p id="hint">光にそっと触れると、誰かの言葉がひらきます。小屋にも入れます</p>
+<p id="hint"></p>
 <nav id="tools" aria-label="ひかえめな操作">
  <button class="glass" id="bSky" hidden aria-label="空の写真をかえる" title="空の写真"><svg viewBox="0 0 24 24"><path d="M3 15h18"/><circle cx="12" cy="15" r="4"/><path d="M5 19h14M8 22h8"/></svg></button>
  <button class="glass" id="bGuide" aria-label="この世界のしおり" title="この世界のしおり"><svg viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5M9 8h5"/></svg></button>
@@ -133,12 +140,11 @@ input[type=text]{margin-top:8px}
 </section>
 <section class="panel glass wide guide" id="pGuide" aria-label="この世界のしおり">
  <button class="x" data-close aria-label="閉じる">×</button>
- <h2 class="ttlimg"><img src="title.png" alt="ゆく星、くる星" style="display:block;width:min(150px,46%);height:auto;opacity:.92;margin:2px 0 4px"></h2>
- <p style="margin-top:10px">ここは、今年わたしが暮らしのなかで見上げた、夕暮れの空です。<br>実際の写真が背景になっています。</p>
- <p style="margin-top:12px">じじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、文机に手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になることもできます。<br>ことばも残せます。ふれると、ことばが現れます。</p>
- <p style="margin-top:12px">誰かの気配と、ゆっくり行き来する場所です。</p>
+ <h2 class="ttlimg"><img src="title.png" alt="ゆく星、くる星" style="display:block;width:min(112px,36%);height:auto;opacity:.92;margin:2px 0 4px"></h2>
+ <p style="margin-top:22px">ここは、今年わたしが暮らしのなかで見上げた、夕暮れの空です。<br>実際の写真が背景になっています。</p>
+ <p style="margin-top:12px">じじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になることもできます。<br>ことばも残せます。ふれると、ことばが現れます。</p>
  <h3>操作の仕方</h3>
- <p>・画面を指でなでると、空から見渡せます ／ 「↓」で島へ降りる（「↑」で空へ）<br>・小屋に触れると、なかへ入れます。灯りやろうそく、窓にふれてみてください<br>・筆のマークから、ことばを残せます</p>
+ <p>・画面を指でなでると、空から見渡せます ／ 「↓」で島へ降りる（「↑」で空へ）<br>・小屋に触れると、なかへ入れます。灯りやろうそく、窓にふれてみてください<br>・光にそっと触れると、誰かのことばがひらきます</p>
 </section>
 <section class="panel glass wide" id="pDay" aria-label="気配の一日">
  <button class="x" data-close aria-label="閉じる">×</button>
@@ -199,6 +205,8 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const smooth=t=>t*t*(3-2*t);
 function rng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+/* ?reset をつけて開くと、この端末に残った記録を消してまっさらに */
+try{if(/[?&]reset\b/.test(location.search)){for(const k of Object.keys(localStorage))if(k.startsWith('yukuhoshi.'))localStorage.removeItem(k);history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let booted=false;
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;

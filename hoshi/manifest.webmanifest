@@ -1,0 +1,1 @@
+{"name": "ゆく星、くる星", "short_name": "ゆく星、くる星", "start_url": "./", "scope": "./", "display": "fullscreen", "background_color": "#151117", "theme_color": "#151117", "orientation": "any", "icons": [{"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
