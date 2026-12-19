@@ -30,15 +30,16 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 #veil{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#1d1a2a;transition:opacity 2.4s ease;pointer-events:none}
 #veil p{margin:0;font-size:13px;letter-spacing:.4em;color:var(--sub)}
 #veil.off{opacity:0}
+#vmsg img{display:block;width:min(190px,52vw);height:auto;opacity:.82}
 </style>
 <canvas id="c" aria-label="夕暮れの水鏡の空間"></canvas>
-<div id="veil"><p id="vmsg">ゆく星、くる星</p></div>
+<div id="veil"><p id="vmsg"><img src="title.png" alt="ゆく星、くる星"></p></div>
 
 <style>
-#ttl{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));z-index:5;margin:0;font-size:12px;font-weight:300;letter-spacing:.32em;color:var(--sub);transition:opacity 3s;pointer-events:none}
-#ttl img{display:block;width:92px;height:auto;opacity:.72;filter:drop-shadow(0 1px 4px rgba(0,0,0,.25))}
+#ttl{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 16px);z-index:5;margin:0;font-size:12px;font-weight:300;letter-spacing:.32em;color:var(--sub);transition:opacity 3s;pointer-events:none}
+#ttl img{display:block;width:68px;height:auto;opacity:.5}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);z-index:5;margin:0;font-size:12px;color:var(--sub);letter-spacing:.12em;white-space:normal;width:max-content;max-width:min(560px,78vw);text-align:center;line-height:1.7;transition:opacity 2.5s;pointer-events:none}
-#season{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(max(16px,env(safe-area-inset-top)) + 40px);z-index:5;margin:0;font-size:11px;font-weight:300;letter-spacing:.2em;color:var(--sub);opacity:.55;pointer-events:none}
+#season{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 40px);z-index:5;margin:0;font-size:11px;font-weight:300;letter-spacing:.2em;color:var(--sub);opacity:.55;pointer-events:none}
 #home{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:6;font-size:11px;font-weight:300;letter-spacing:.18em;color:var(--sub);text-decoration:none;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.7;transition:opacity .4s}
 #home:hover,#home:focus-visible{opacity:1}
 @media (max-width:560px){body.in-room #bOut{left:max(14px,env(safe-area-inset-left));transform:none}}
@@ -145,6 +146,7 @@ input[type=text]{margin-top:8px}
  <p style="margin-top:12px">じじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になることもできます。<br>ことばも残せます。ふれると、ことばが現れます。</p>
  <h3>操作の仕方</h3>
  <p>・画面を指でなでると、空から見渡せます ／ 「↓」で島へ降りる（「↑」で空へ）<br>・小屋に触れると、なかへ入れます。灯りやろうそく、窓にふれてみてください<br>・光にそっと触れると、誰かのことばがひらきます</p>
+ <p id="fsRow" style="margin-top:16px"><button class="lnk" id="bFull" style="display:none">全画面で見る</button><span id="fsTip" style="display:none;font-size:12px;color:var(--sub)">iPhone では、共有ボタン →「ホーム画面に追加」から開くと全画面で見られます</span></p>
 </section>
 <section class="panel glass wide" id="pDay" aria-label="気配の一日">
  <button class="x" data-close aria-label="閉じる">×</button>
@@ -1469,11 +1471,17 @@ letGo.addEventListener('click',async()=>{const msg=letMsg.value.trim().slice(0,4
  try{await saveLetter(it);letMsg.value='';$('#letCnt').textContent='0 / 400';$('#letNote').textContent='手紙をお預かりしました。続けて何通でも出せます。'}catch(e){$('#letNote').textContent='うまく出せませんでした。参加できる共有で開いているか、確かめてください。';letGo.disabled=false}});
 
 $('#bOut').addEventListener('click',exitRoom);
-$('#bGuide').addEventListener('click',()=>openPanel('#pGuide'));$('#bGuide2').addEventListener('click',()=>openPanel('#pGuide'));
+$('#bGuide').addEventListener('click',()=>openPanel('#pGuide'));
+{const de=document.documentElement,can=!!(de.requestFullscreen||de.webkitRequestFullscreen),standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+ const isFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),b=$('#bFull');
+ const upd=()=>{b.textContent=isFs()?'全画面をやめる':'全画面で見る'};
+ if(!standalone){if(can){b.style.display='';upd();document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);
+  b.addEventListener('click',()=>{try{if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const r=(de.requestFullscreen||de.webkitRequestFullscreen).call(de);if(r&&r.catch)r.catch(()=>{})}}catch(e){}})}
+  else if(/iPhone|iPod/.test(navigator.userAgent))$('#fsTip').style.display=''}}$('#bGuide2').addEventListener('click',()=>openPanel('#pGuide'));
 /* ───────── ひかえめな文字を遠ざける ───────── */
 let hintGone=false,hintT=0;function fadeHint(){if(hintGone)return;hintGone=true;$('#hint').style.opacity=0}
 function showHint(txt){const h=$('#hint');h.textContent=txt;h.style.opacity=1;clearTimeout(hintT);hintT=setTimeout(()=>{h.style.opacity=0},5500)}
-setTimeout(fadeHint,9000);setTimeout(()=>{$('#ttl').style.opacity=.45},9000);
+setTimeout(fadeHint,9000);setTimeout(()=>{$('#ttl').style.opacity=.7},9000);
 
 /* ───────── 揺らぎと時間 ───────── */
 addEventListener('resize',()=>{fitIso();fitFov();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);bloom.resolution.set(innerWidth,innerHeight);grain.uniforms.res.value.set(innerWidth*DPR,innerHeight*DPR)});
