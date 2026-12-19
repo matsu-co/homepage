@@ -61,6 +61,10 @@ body.ui-open .pill,body.ui-open #bGuide2{opacity:0;pointer-events:none}
 .say.on{transition:opacity .6s .22s}
 .say::before{content:attr(data-n) '　';font-size:11px;color:var(--sub);letter-spacing:.2em}
 .say.on{opacity:1}
+body.in-room .say{color:#4f3f33;text-shadow:0 0 10px rgba(255,249,240,.95),0 0 2px rgba(255,249,240,.8)}body.in-room .say::before{color:#8c7b6c}
+body.in-room #hint{color:#7d6c5e}
+body.in-room #home{color:#6e5d4f;border-color:rgba(110,90,70,.28);background:rgba(255,250,244,.4)}
+body.in-room #ttl img{filter:brightness(.42) sepia(.4)}
 .panel.wide{width:min(470px,calc(100vw - 24px));max-height:min(80dvh,740px);overflow-y:auto;overscroll-behavior:contain}
 .let{padding:9px 0;border-top:1px solid var(--edge)}
 .let p{display:inline;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7}
@@ -143,9 +147,9 @@ input[type=text]{margin-top:8px}
  <button class="x" data-close aria-label="閉じる">×</button>
  <h2 class="ttlimg"><img src="title.png" alt="ゆく星、くる星" style="display:block;width:min(112px,36%);height:auto;opacity:.92;margin:2px 0 4px"></h2>
  <p style="margin-top:22px">ここは、今年わたしが暮らしのなかで見上げた、夕暮れの空です。<br>実際の写真が背景になっています。</p>
- <p style="margin-top:12px">じじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になることもできます。<br>ことばも残せます。ふれると、ことばが現れます。</p>
+ <p style="margin-top:12px">じじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になることもできます。<br>ことばも残せます。気配にふれると、ことばが現れます。</p>
  <h3>操作の仕方</h3>
- <p>・画面を指でなでると、空から見渡せます ／ 「↓」で島へ降りる（「↑」で空へ）<br>・小屋に触れると、なかへ入れます。灯りやろうそく、窓にふれてみてください<br>・光にそっと触れると、誰かのことばがひらきます</p>
+ <p>・画面を指でなでると、空から見渡せます ／ 「↓」で島へ降りる（「↑」で空へ）<br>・小屋に触れると、なかへ入れます。灯りやろうそく、窓にふれてみてください</p>
  <p id="fsRow" style="margin-top:16px"><button class="lnk" id="bFull" style="display:none">全画面で見る</button><span id="fsTip" style="display:none;font-size:12px;color:var(--sub)">iPhone では、共有ボタン →「ホーム画面に追加」から開くと全画面で見られます</span></p>
 </section>
 <section class="panel glass wide" id="pDay" aria-label="気配の一日">
@@ -1291,6 +1295,10 @@ CAND.forEach(([x,y,z,h],i)=>{const brass=RM('#a5814a',.35,{metalness:.7});
  ROOM.cand.push({fl,gl,L,ph:i*1.7,lit:0});hitBox(.4,h+.5,.4,x,y+(h+.4)/2,z,'candle',i)});
 /* 光と空気 */
 const roomHemi=new THREE.HemisphereLight(0xffe6cc,0x9a8058,1.0);room.add(roomHemi);
+/* やわらかい色調（ミルクティー寄り） */
+{const t=.6,C=c=>new THREE.Color(c),L=(a,b)=>C(a).lerp(C(b),t);
+ room.background=L('#151117','#ebe2d7');dark.color=L('#2b1f19','#83705f');wood.color=L('#5a4130','#b09780');plaster.color=L('#ffffff','#fbefe2');
+ roomHemi.color=L('#ffe6cc','#fbeee0');roomHemi.groundColor=L('#9a8058','#e2d2bf');fireL.color=L('#ff9a4c','#f6c8a0')}
 const winL=new THREE.DirectionalLight(0xffc89a,.4);winL.position.set(-8,4.5,1.5);room.add(winL);
 const motes=(()=>{const n=90,p=new Float32Array(n*3),r=rng(2);for(let i=0;i<n;i++)p.set([(r()-.5)*4.8,.3+r()*2.6,(r()-.5)*4],i*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
  const m=new THREE.Points(g,new THREE.PointsMaterial({map:TEX.glow,size:.07,color:0xffe2b8,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending}));room.add(m);return m})();
@@ -1377,12 +1385,12 @@ function updateRoom(dt,t){
  let lit=0;
  ROOM.cand.forEach((c,i)=>{c.lit=lerp(c.lit,S.candles[i]?1:0,dt*4);const f=1+Math.sin(t*11+c.ph)*.08+Math.sin(t*23+c.ph*2)*.05+(Math.random()-.5)*.06;
   c.fl.visible=c.lit>.02;c.fl.scale.set(c.lit,c.lit*f,c.lit);c.fl.rotation.z=breeze*Math.sin(t*2.3+c.ph)*.25;c.gl.material.opacity=.45*c.lit*f;c.L.intensity=2.3*c.lit*f;lit+=c.lit});
- const fl=1+Math.sin(t*7)*.1+Math.sin(t*13.7)*.06;fireL.intensity=4*fl;embers.forEach(e=>e.material.color.setRGB(2+Math.sin(t*3+e.userData.ph)*.6,.6+Math.sin(t*2+e.userData.ph)*.15,.18));
+ const fl=1+Math.sin(t*7)*.1+Math.sin(t*13.7)*.06;fireL.intensity=3.04*fl;embers.forEach(e=>e.material.color.setRGB(2+Math.sin(t*3+e.userData.ph)*.6,.6+Math.sin(t*2+e.userData.ph)*.15,.18));
  lampMat.emissiveIntensity=lerp(lampMat.emissiveIntensity,S.lamp?1.3:0,dt*6);lampL.intensity=lerp(lampL.intensity,S.lamp?7:0,dt*6);ROOM.bulb.visible=S.lamp;
  shoji.forEach(g=>{g.position.z=lerp(g.position.z,S.window?g.userData.open:g.userData.z0,dt*2.5)});
  outside.material.map=skyU.tA.value;outside.material.needsUpdate=outside.material.map!==ROOM._lastMap;ROOM._lastMap=outside.material.map;
  ROOM.shojiMat.emissive.copy(PAL.sun).lerp(new THREE.Color('#ffd0a0'),.5);
- winL.color.copy(PAL.sun);winL.intensity=lerp(winL.intensity,S.window?1.25:.38,dt*2);roomHemi.intensity=1.0+lit*.04+(S.lamp?.25:0);
+ winL.color.copy(PAL.sun);winL.intensity=lerp(winL.intensity,S.window?1.25:.38,dt*2);roomHemi.intensity=1.36+lit*.04+(S.lamp?.25:0);
  if(Math.random()<dt*1.4)puff(ROOM.kettle,.1);
  if(now-ROOM.tea<90&&Math.random()<dt*5)puff(TEA.cups[Math.random()<.5?0:1],.06);
  updateSteam(dt,t);
