@@ -1,20 +1,49 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/work", "destination": "/work/index.html" },
-    { "source": "/about", "destination": "/about/index.html" },
-    { "source": "/diary", "destination": "/diary/index.html" },
-    { "source": "/comicdiary", "destination": "/comicdiary/index.html" },
-    { "source": "/photo", "destination": "/photo/index.html" }
+    {
+      "source": "/work",
+      "destination": "/work/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/diary",
+      "destination": "/diary/index.html"
+    },
+    {
+      "source": "/comicdiary",
+      "destination": "/comicdiary/index.html"
+    },
+    {
+      "source": "/photo",
+      "destination": "/photo/index.html"
+    },
+    {
+      "source": "/hoshi",
+      "destination": "/hoshi/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/post",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
     },
     {
       "source": "/post.html",
-      "headers": [{ "key": "Cache-Control", "value": "no-cache, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
     }
   ]
 }
