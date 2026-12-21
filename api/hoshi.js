@@ -43,6 +43,8 @@ export default async function handler(req, res) {
       return res.status(200).json({ docs });
     }
     if (req.method === 'POST') {
+      // 2027年1月1日 0時（日本時間）からは見るだけ
+      if (Date.now() >= Date.UTC(2026, 11, 31, 15, 0, 0)) return res.status(403).json({ error: 'archived' });
       const b = typeof req.body === 'string' ? parse(req.body) : req.body;
       const c = b && String(b.c || ''), key = b && String(b.key || ''), data = b && b.data;
       if (!COLS[c]) return res.status(403).json({ error: 'read only' });

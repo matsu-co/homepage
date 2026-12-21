@@ -10,6 +10,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>ゆく星、くる星</title>
+<meta name="description" content="高砂のじじとばばが住んでいる静かな星が地球に接近しました。今年見上げた夕暮れの空が映っています。12月31日には元の軌道に戻ります。">
+<meta property="og:title" content="ゆく星、くる星">
+<meta property="og:description" content="高砂のじじとばばが住んでいる静かな星が地球に接近しました。今年見上げた夕暮れの空が映っています。12月31日には元の軌道に戻ります。">
+<meta property="og:image" content="https://matsushimachihiro.com/hoshi/icon-512.png">
 <meta name="claude:search" content="夕暮れの空がどこまでも映り込む静かな水鏡の3D空間。背景は実際の夕焼けの写真。水面の平らな岩の島に降り立って歩ける。茅葺きの小屋のなかはアイソメトリックの部屋で、じじとばばが語らい、ろうそく・電灯・障子・お茶に触れられ、文机で往復書簡ができる。訪れた人はひかり・わたげ・流れ星・星の住人・蝶・鳥・花にことばを託して置き、その気配の一日をふりかえったり、遠くへ見送ったりできる。">
 <meta name="theme-color" content="#2a2238">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,15 +34,23 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 #veil{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#1d1a2a;transition:opacity 2.4s ease;pointer-events:none}
 #veil p{margin:0;font-size:13px;letter-spacing:.4em;color:var(--sub)}
 #veil.off{opacity:0}
+#closed{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#1d1a2a;color:#e9e0d4;text-align:center;font-size:14px;line-height:2.2;letter-spacing:.16em}#closed[hidden]{display:none}#closed a{display:inline-block;margin-top:18px;color:#e9e0d4;font-size:12px;border:1px solid rgba(233,224,212,.4);border-radius:20px;padding:6px 18px;text-decoration:none}
 #vmsg img{display:block;width:min(190px,52vw);height:auto;opacity:.82}
 </style>
 <canvas id="c" aria-label="夕暮れの水鏡の空間"></canvas>
+<div id="closed" hidden><div><p>この星は、もとの軌道へもどりました。</p><p>来てくださって、ありがとうございました。</p><a href="https://matsushimachihiro.com/" target="_top">ホームへ</a></div></div>
 <div id="veil"><p id="vmsg"><img src="title.png" alt="ゆく星、くる星"></p></div>
 
 <style>
 #ttl{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 16px);z-index:5;margin:0;font-size:12px;font-weight:300;letter-spacing:.32em;color:var(--sub);transition:opacity 3s;pointer-events:none}
 #ttl img{display:block;width:68px;height:auto;opacity:.5}
+#farewell{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;width:max-content;max-width:min(420px,80vw);text-align:center;pointer-events:none;opacity:0;filter:blur(6px);transition:opacity 1.4s ease,filter 1.4s ease}
+#farewell.on{opacity:1;filter:blur(0)}
+#farewell small{display:block;font-size:11px;letter-spacing:.3em;color:var(--sub);margin-bottom:10px;text-shadow:0 0 12px rgba(30,20,30,.6)}
+#farewell p{margin:0;font-size:16px;line-height:2;letter-spacing:.12em;color:#fbf3e8;text-shadow:0 0 18px rgba(30,20,30,.75),0 0 3px rgba(30,20,30,.5)}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);z-index:5;margin:0;font-size:12px;color:var(--sub);letter-spacing:.12em;white-space:normal;width:max-content;max-width:min(560px,78vw);text-align:center;line-height:1.7;transition:opacity 2.5s;pointer-events:none}
+body.archived #season{opacity:.85;color:var(--ink)}
+body.archived #bGift,body.archived #bRes,body.archived #letOpen,body.archived #letForm,body.archived #resToGift,body.archived .reply-btn{display:none!important}
 #season{position:fixed;left:max(18px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 40px);z-index:5;margin:0;font-size:11px;font-weight:300;letter-spacing:.2em;color:var(--sub);opacity:.55;pointer-events:none}
 #home{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 24px);z-index:6;font-size:11px;font-weight:300;letter-spacing:.18em;color:var(--sub);text-decoration:none;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:.7;transition:opacity .4s}
 #home:hover,#home:focus-visible{opacity:1}
@@ -61,16 +73,21 @@ body.ui-open .pill,body.ui-open #bGuide2{opacity:0;pointer-events:none}
 .say.on{transition:opacity .6s .22s}
 .say::before{content:attr(data-n) '　';font-size:11px;color:var(--sub);letter-spacing:.2em}
 .say.on{opacity:1}
-body.in-room .say{color:#4f3f33;text-shadow:0 0 10px rgba(255,249,240,.95),0 0 2px rgba(255,249,240,.8)}body.in-room .say::before{color:#8c7b6c}
+body.in-room .say{color:#4f3f33;text-shadow:none;background:rgba(252,247,240,.92);padding:7px 16px 8px;border-radius:16px;box-shadow:0 2px 12px rgba(70,45,25,.14)}body.in-room .say::before{color:#8c7b6c}
 body.in-room #hint{color:#7d6c5e}
 body.in-room #home{color:#6e5d4f;border-color:rgba(110,90,70,.28);background:rgba(255,250,244,.4)}
 body.in-room #ttl img{filter:brightness(.42) sepia(.4)}
 .panel.wide{width:min(470px,calc(100vw - 24px));max-height:min(80dvh,740px);overflow-y:auto;overscroll-behavior:contain}
-.let{padding:9px 0;border-top:1px solid var(--edge)}
-.let p{display:inline;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.7}
-.let small{display:inline;margin-left:.9em;color:var(--sub);font-size:11.5px;letter-spacing:.04em;white-space:nowrap}
-.let .lnk{display:block;margin-top:2px;min-height:30px;font-size:11.5px}.repform input{margin-top:6px}
-.rep{margin:5px 0 0 10px;padding-left:12px;border-left:1px solid rgba(255,214,170,.4)}
+.let{position:relative;margin:0 0 12px;padding:11px 14px 6px;border-radius:4px;color:#4b3b2e;background-color:#fffcf6;background-image:repeating-linear-gradient(transparent 0 25px,rgba(170,140,110,.16) 25px 26px);box-shadow:0 1px 5px rgba(60,40,20,.18);text-shadow:none}
+.let p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:26px;letter-spacing:.04em}
+.let small{display:block;text-align:right;color:#9b8877;font-size:10.5px;line-height:18px;letter-spacing:.06em}
+.let .lnk{display:inline-block;margin-top:2px;min-height:28px;font-size:11px;color:#8d7764}.repform input{margin-top:6px}
+.rep{margin:4px 0 4px 10px;padding-left:10px;border-left:2px solid #e3cfb8}.rep p{font-size:13px;line-height:22px;color:#5d4c3e}.rep small{text-align:left}
+.let .repform textarea,.let .repform input{color:#4b3b2e;background:#fff;border-color:rgba(120,95,70,.3)}.let .repform .go{color:#5d4c3e;border-color:rgba(120,95,70,.35)}
+.let.old{opacity:.82}
+#letMore{display:block;margin:2px auto 10px;font-size:12px;color:var(--sub)}
+#letOpen[hidden],#letMore[hidden],#letForm[hidden]{display:none!important}
+#letOpen{display:block;width:100%;min-height:44px;margin-top:10px;border-radius:22px;border:1px solid var(--edge);font-size:13px;letter-spacing:.2em}
 .repform textarea{height:64px;margin-top:10px}.repform .row{margin-top:6px}select.from{min-height:40px;padding:0 10px;border-radius:12px;border:1px solid var(--edge);background:rgba(20,16,30,.35);font-size:13px}
 .guide h3{margin:16px 0 2px;font-size:13px;font-weight:400;letter-spacing:.14em;color:var(--ink)}
 .guide p{margin:0;font-size:13.5px;line-height:1.85;color:rgba(255,242,230,.8)}
@@ -78,15 +95,15 @@ body.ui-open #tools{opacity:0;pointer-events:none}
 </style>
 <p id="ttl"><img src="title.png" alt="ゆく星、くる星"></p>
 <p id="season" aria-live="polite"></p>
-<a id="home" href="https://matsushimachihiro.com/" target="_top" rel="noopener">いつものサイトへ</a>
+<a id="home" href="https://matsushimachihiro.com/" target="_top" rel="noopener">ホームへ</a>
 <p id="hint"></p>
+<div id="farewell" aria-live="polite"><small id="fwKind"></small><p id="fwLine"></p></div>
 <nav id="tools" aria-label="ひかえめな操作">
- <button class="glass" id="bSky" hidden aria-label="空の写真をかえる" title="空の写真"><svg viewBox="0 0 24 24"><path d="M3 15h18"/><circle cx="12" cy="15" r="4"/><path d="M5 19h14M8 22h8"/></svg></button>
  <button class="glass" id="bGuide" aria-label="この世界のしおり" title="この世界のしおり"><svg viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5M9 8h5"/></svg></button>
  <button class="glass" id="bCloud" hidden aria-label="雲になる" title="雲になる"><svg viewBox="0 0 24 24"><path d="M7 16h10a3.6 3.6 0 0 0 0-7.2 5 5 0 0 0-9.6 1.4A3 3 0 0 0 7 16z"/><path d="M9 19l-.8 2M13 19l-.8 2M17 19l-.8 2"/></svg></button>
  <button class="glass" id="bWalk" aria-label="島におり立つ" title="島におり立つ"><svg viewBox="0 0 24 24" id="walkIco"><path d="M12 4v11M8 11l4 4 4-4"/><path d="M5 19.5h14"/></svg></button>
  <button class="glass" id="bRes" hidden aria-label="住人を迎える" title="住人を迎える"><svg viewBox="0 0 24 24"><path d="M12 3l4 9-4 9-4-9z"/><path d="M12 3v18M8 12h8"/></svg></button>
- <button class="glass" id="bGift" aria-label="気配をのこす" title="気配をのこす"><svg viewBox="0 0 24 24"><path d="M4 20L15 9"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M7 12l-2-1M10 9L9 7"/></svg></button>
+ <button class="glass" id="bGift" aria-label="なにか置いていく" title="なにか置いていく"><svg viewBox="0 0 24 24"><path d="M4 20L15 9"/><circle cx="17.5" cy="6.5" r="2.5"/><path d="M7 12l-2-1M10 9L9 7"/></svg></button>
 </nav>
 
 <style>
@@ -118,11 +135,11 @@ input[type=text]{margin-top:8px}
  <p class="sub" id="nRes">この水辺に、だれを迎えましょう。</p>
  <div class="opts" id="resOpts"></div>
  <p class="note" id="resNote">迎えた住人は、この世界に記録され、訪れる人みんなに見えます。</p>
- <button class="lnk" id="resToGift">ことばを添えて迎えるなら「気配をのこす」へ</button>
+ <button class="lnk" id="resToGift">ことばを添えて迎えるなら「なにか置いていく」へ</button>
 </section>
-<section class="panel glass" id="pGift" aria-label="気配をのこす">
+<section class="panel glass" id="pGift" aria-label="なにか置いていく">
  <button class="x" data-close aria-label="閉じる">×</button>
- <h2>気配をのこす</h2>
+ <h2>なにか置いていく</h2>
  <p class="sub" id="gSub"></p>
  <div class="opts" id="giftOpts" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
  <textarea id="gMsg" maxlength="80" placeholder="ひとこと（なくてもかまいません）"></textarea>
@@ -131,23 +148,32 @@ input[type=text]{margin-top:8px}
  <p class="note" id="gNote"></p>
  <div id="myWrap" hidden><p class="sub" style="margin:14px 0 6px">あなたの気配　<span style="opacity:.75">選ぶと、その場所で吹き出しがひらきます。</span></p><div id="myList"></div></div>
 </section>
-<section class="panel glass wide" id="pLet" aria-label="文机の手紙">
+<section class="panel glass" id="pKeep" aria-label="ざるに置いていく">
  <button class="x" data-close aria-label="閉じる">×</button>
- <h2>文机の手紙</h2>
- <p class="sub">じじさま、ばばさまへのお手紙。どの手紙にも、だれでも返事を書けます。</p>
+ <h2>ざるに置いていく</h2>
+ <p class="sub">じじさま、ばばさまへ。ひとつ選んでください。</p>
+ <div class="opts" id="keepOpts"></div>
+ <p class="note" id="keepMsg"></p>
+</section>
+<section class="panel glass wide" id="pLet" aria-label="おてがみ">
+ <button class="x" data-close aria-label="閉じる">×</button>
+ <h2>おてがみ</h2>
+ <p class="sub">じじさま、ばばさまへのおてがみ。だれでも返事を書けます。</p>
  <div id="letList"></div>
- <p class="note" id="letEmpty">まだ手紙は届いていません。最初のひと通を、どうぞ。</p>
- <div style="border-top:1px solid var(--edge);margin-top:8px;padding-top:4px">
- <textarea id="letMsg" maxlength="400" placeholder="じじさま、ばばさまへ（400字まで）" style="height:96px"></textarea>
+ <p class="note" id="letEmpty">まだてがみは届いていません。最初のひとつを、どうぞ。</p>
+ <button class="lnk" id="letMore" hidden></button>
+ <button id="letOpen">てがみを書く</button>
+ <div id="letForm" hidden style="margin-top:8px;padding-top:4px">
+ <textarea id="letMsg" maxlength="400" placeholder="じじさま、ばばさまへ" style="height:96px"></textarea>
  <input type="text" id="letName" maxlength="20" placeholder="なまえ（なくてもかまいません）">
- <div class="row"><span class="cnt" id="letCnt">0 / 400</span><button class="go" id="letGo" disabled>手紙を出す</button></div>
+ <div class="row"><span class="cnt" id="letCnt">0 / 400</span><button class="go" id="letGo" disabled>てがみを出す</button></div>
  <p class="note" id="letNote"></p></div>
 </section>
 <section class="panel glass wide guide" id="pGuide" aria-label="この世界のしおり">
  <button class="x" data-close aria-label="閉じる">×</button>
  <h2 class="ttlimg"><img src="title.png" alt="ゆく星、くる星" style="display:block;width:min(112px,36%);height:auto;opacity:.92;margin:2px 0 4px"></h2>
- <p style="margin-top:22px">ここは、今年わたしが暮らしのなかで見上げた、夕暮れの空です。<br>実際の写真が背景になっています。</p>
- <p style="margin-top:12px">じじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になることもできます。<br>ことばも残せます。気配にふれると、ことばが現れます。</p>
+ <p style="margin-top:22px">ここは、今年わたしが暮らしのなかで見上げた、夕暮れの空です。実際の写真が背景になっています。</p>
+ <p style="margin-top:12px">高砂のじじとばばが暮らす、茅葺きの小屋があります。<br>なかへ入ったり、手紙を残したり。<br>流れ星やわたげ、植物や、星の住人になって立ち寄ることもできます。ことばを残すと、ふれたときに吹き出しが現れます。</p>
  <h3>操作の仕方</h3>
  <p>・画面を指でなでると、空から見渡せます ／ 「↓」で島へ降りる（「↑」で空へ）<br>・小屋に触れると、なかへ入れます。灯りやろうそく、窓にふれてみてください</p>
  <p id="fsRow" style="margin-top:16px"><button class="lnk" id="bFull" style="display:none">全画面で見る</button><span id="fsTip" style="display:none;font-size:12px;color:var(--sub)">iPhone では、共有ボタン →「ホーム画面に追加」から開くと全画面で見られます</span></p>
@@ -158,17 +184,10 @@ input[type=text]{margin-top:8px}
  <div class="row" style="margin:6px 0 4px"><button class="lnk" id="dPrev">‹ まえの日</button><span class="cnt" id="dayDate"></span><button class="lnk" id="dNext">つぎの日 ›</button></div>
  <div id="dList"></div>
 </section>
-<section class="panel glass" id="pSky" aria-label="空の写真">
- <button class="x" data-close aria-label="閉じる">×</button>
- <h2>空の写真</h2>
- <p class="sub">夕日の写真を足せます。はじめの写真と一緒に、順番にめぐる空になります。写真の下のほうは、水平線の向こうにかくれます。</p>
- <input type="file" id="skyFile" accept="image/jpeg,image/png,image/webp" multiple style="margin-top:8px;font-size:13px;max-width:100%">
- <div class="row"><button class="lnk" id="skyReset">足した写真をはずす</button><span class="cnt" id="skyMsg"></span></div>
-</section>
 
 <style>
-#letter{position:fixed;left:0;top:0;z-index:8;width:max-content;max-width:min(300px,72vw);padding:12px 16px 10px;border-radius:16px;background:rgba(30,22,30,.5);border:1px solid rgba(255,240,225,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:left;pointer-events:none;opacity:0;filter:blur(4px);transition:opacity 1.2s ease,filter 1.2s ease;will-change:transform}
-#letter::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;background:rgba(30,22,30,.5);border-right:1px solid rgba(255,240,225,.2);border-bottom:1px solid rgba(255,240,225,.2);transform:rotate(45deg);clip-path:polygon(100% 0,100% 100%,0 100%)}
+#letter{position:fixed;left:0;top:0;z-index:8;width:max-content;max-width:min(230px,60vw);padding:8px 12px 7px;border-radius:12px;background:rgba(30,22,30,.5);border:1px solid rgba(255,240,225,.2);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:left;pointer-events:none;opacity:0;filter:blur(4px);transition:opacity 1.2s ease,filter 1.2s ease;will-change:transform}
+#letter::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;margin-left:-5px;background:rgba(30,22,30,.5);border-right:1px solid rgba(255,240,225,.2);border-bottom:1px solid rgba(255,240,225,.2);transform:rotate(45deg);clip-path:polygon(100% 0,100% 100%,0 100%)}
 #letter.on{opacity:1;filter:blur(0)}
 #gSub:empty{display:none}
 #lActs{display:flex;gap:14px;margin-top:4px;pointer-events:auto}#lActs:empty{display:none}
@@ -179,14 +198,103 @@ input[type=text]{margin-top:8px}
 #myList{display:flex;flex-wrap:wrap;gap:6px}
 .mine{min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--edge);font-size:12px;color:var(--sub)}
 #dPrev:disabled,#dNext:disabled{opacity:.3}
-#letter p{margin:0;font-size:15px;line-height:1.9;letter-spacing:.06em;text-shadow:0 0 18px rgba(40,20,40,.55),0 0 2px rgba(40,20,40,.4);white-space:pre-wrap;overflow-wrap:anywhere}
-#letter small{display:block;margin-top:6px;font-size:12px;color:var(--sub);letter-spacing:.14em;text-shadow:0 0 10px rgba(40,20,40,.6)}
+#letter p{margin:0;font-size:13px;line-height:1.75;letter-spacing:.05em;text-shadow:0 0 18px rgba(40,20,40,.55),0 0 2px rgba(40,20,40,.4);white-space:pre-wrap;overflow-wrap:anywhere}
+#letter small{display:block;margin-top:3px;font-size:10.5px;color:var(--sub);letter-spacing:.14em;text-shadow:0 0 10px rgba(40,20,40,.6)}
 </style>
 <div id="roomUI"><button class="pill glass" id="bOut">外へ出る</button><button class="glass" id="bGuide2" aria-label="この世界のしおり"><svg viewBox="0 0 24 24"><path d="M5 4.5h9.5a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9.5M9 8h5"/></svg></button>
 <div class="say" id="sayJ" data-n="じじ"></div><div class="say" id="sayB" data-n="ばば"></div></div>
 <div id="letter" role="status" aria-live="polite"><p id="lTxt"></p><small id="lWho"></small><div id="lActs"></div></div>
 
 <script>if(/^\/hoshi$/.test(location.pathname))history.replaceState(null,"","/hoshi/"+location.search+location.hash)</script>
+<script>
+window.makeItems=function(THREE){
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+ const K={};
+ K.pinecone=()=>{const g=new THREE.Group(),m=M('#7a5236',{flatShading:true});
+  for(let r=0;r<7;r++){const y=r*.018,rad=.045*Math.sin(Math.PI*(r+.6)/7.4)+.008,n=7;
+   for(let i=0;i<n;i++){const a=i/n*6.28+r*.45,s=new THREE.Mesh(new THREE.ConeGeometry(.016,.03,4),m);s.position.set(Math.cos(a)*rad,y,Math.sin(a)*rad);s.rotation.set(0,-a,Math.PI/2+.5);g.add(s)}}
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.02,.03,.13,7),M('#5e3d27'));c.position.y=.055;g.add(c);g.rotation.z=1.35;return g};
+ K.acorn=()=>{const g=new THREE.Group();const n=new THREE.Mesh(new THREE.SphereGeometry(.03,14,10),M('#a8743e',{roughness:.45}));n.scale.y=1.35;g.add(n);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.032,14,8,0,6.29,0,1.4),M('#6e5338',{flatShading:true}));cap.position.y=.018;g.add(cap);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.004,.004,.02,5),M('#5a4430'));st.position.y=.05;g.add(st);g.rotation.z=1.2;return g};
+ K.manju=()=>{const g=new THREE.Group();const b=new THREE.Mesh(new THREE.SphereGeometry(.045,24,16),M('#f3e7d3',{roughness:.7}));b.scale.set(1,.58,1);g.add(b);
+  const top=new THREE.Mesh(new THREE.SphereGeometry(.0455,24,10,0,6.29,0,.75),M('#c98c52',{roughness:.6}));top.scale.set(1,.58,1);top.position.y=.0005;g.add(top);
+  const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.strokeStyle='#5e3418';x.lineWidth=5;x.beginPath();x.arc(32,32,18,0,6.29);x.stroke();x.beginPath();x.moveTo(20,32);x.lineTo(44,32);x.stroke();
+  const t=new THREE.CanvasTexture(c);const mk=new THREE.Mesh(new THREE.CircleGeometry(.014,20),new THREE.MeshBasicMaterial({map:t,transparent:true}));mk.rotation.x=-Math.PI/2;mk.position.y=.0265;g.add(mk);return g};
+ K.camellia=()=>{const g=new THREE.Group(),pm=M('#c8363f',{roughness:.6,side:THREE.DoubleSide});
+  for(let i=0;i<6;i++){const a=i/6*6.28,p=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),pm);p.scale.set(1,.35,.8);p.position.set(Math.cos(a)*.024,.012,Math.sin(a)*.024);p.rotation.set(-.5*Math.sin(a),-a,.5*Math.cos(a));g.add(p)}
+  const c=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.02,10),M('#f0c64a',{emissive:'#c09020',emissiveIntensity:.2}));c.position.y=.022;g.add(c);return g};
+ K.mikan=()=>{const g=new THREE.Group(),m=new THREE.Mesh(new THREE.SphereGeometry(.045,18,14),M('#f29a2e',{roughness:.55}));m.scale.y=.82;g.add(m);
+  const l=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),M('#3f6a32'));l.scale.set(1.4,.3,.7);l.position.set(.012,.038,0);g.add(l);return g};
+ K.maple=()=>{const s=new THREE.Shape();for(let i=0;i<=10;i++){const a=Math.PI*(i/10)*2-Math.PI/2,r=i%2?.022:.055;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y)}
+  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),M('#d8562c',{side:THREE.DoubleSide}));m.rotation.x=-Math.PI/2+.15;return m};
+ K.crane=()=>{const g=new THREE.Group(),pm=M('#f2ede3',{flatShading:true,side:THREE.DoubleSide});const tri=(a,b,c)=>{const ge=new THREE.BufferGeometry();ge.setAttribute('position',new THREE.Float32BufferAttribute([...a,...b,...c],3));ge.computeVertexNormals();return new THREE.Mesh(ge,pm)};
+  g.add(tri([-.06,0,0],[.06,0,0],[0,.03,0]),tri([0,.02,0],[-.02,.025,-.07],[.02,.025,-.07]),tri([0,.02,0],[-.02,.025,.07],[.02,.025,.07]),tri([.05,0,0],[.075,.06,0],[.065,0,0]),tri([-.05,0,0],[-.08,.05,0],[-.065,0,0]));return g};
+ K.pineneedle=()=>{const g=new THREE.Group(),m=M('#3e5a30');const L=.1;for(const s of[-1,1]){const n=new THREE.Mesh(new THREE.CylinderGeometry(.0018,.0026,L,5),m);n.geometry.translate(0,L/2,0);n.rotation.z=-Math.PI/2+s*.14;g.add(n)}
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.003,.012,6),M('#7a5a3a'));sh.rotation.z=Math.PI/2;sh.position.x=-.004;g.add(sh);g.position.y=.004;return g};
+ K.zaru=()=>{const g=new THREE.Group();const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#d9bd86';x.fillRect(0,0,256,256);
+  for(let i=0;i<256;i+=8){x.fillStyle=i%16?'rgba(150,110,60,.35)':'rgba(255,240,200,.35)';x.fillRect(i,0,4,256)}for(let j=0;j<256;j+=8){for(let i=0;i<256;i+=16){x.fillStyle='rgba(120,85,45,.28)';x.fillRect(i+((j/8)%2)*8,j,8,4)}}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,2);t.colorSpace=THREE.SRGBColorSpace;
+  const prof=[[0,.0],[.12,.004],[.22,.018],[.3,.045],[.34,.075]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const bowl=new THREE.Mesh(new THREE.LatheGeometry(prof,48),new THREE.MeshStandardMaterial({map:t,roughness:.9,side:THREE.DoubleSide}));g.add(bowl);
+  const rc=document.createElement('canvas');rc.width=256;rc.height=16;const rx=rc.getContext('2d');rx.fillStyle='#b48a52';rx.fillRect(0,0,256,16);for(let i=0;i<256;i+=6){rx.fillStyle='rgba(80,55,30,.5)';rx.fillRect(i,0,2,16)}
+  const rt=new THREE.CanvasTexture(rc);rt.wrapS=THREE.RepeatWrapping;rt.repeat.set(12,1);rt.colorSpace=THREE.SRGBColorSpace;
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.342,.014,8,64),new THREE.MeshStandardMaterial({map:rt,roughness:.8}));rim.rotation.x=Math.PI/2;rim.position.y=.075;g.add(rim);return g};
+ return K};
+
+window.makeNY=function(THREE){
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.75,...o});
+ const N={};
+ N.mochibana=()=>{const g=new THREE.Group();const pot=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.12,0],[.16,.1],[.15,.24],[.09,.3],[.08,.34],[.09,.36]].map(p=>new THREE.Vector2(...p)),24),M('#3c4f5a',{roughness:.35}));g.add(pot);
+  const br=M('#6b4a30');const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(3);
+  const white=M('#fbf7ef',{roughness:.5}),pink=M('#e27a86',{roughness:.5});
+  for(let k=0;k<5;k++){const a=k/5*6.28+R(),lean=.25+R()*.35;const pts=[];for(let i=0;i<=6;i++){const t=i/6;pts.push(new THREE.Vector3(Math.cos(a)*Math.sin(lean)*t*1.0+Math.cos(a)*t*t*.35,.34+t*(1.0+R()*.25)-t*t*.3,Math.sin(a)*Math.sin(lean)*t*1.0+Math.sin(a)*t*t*.35))}
+   const c=new THREE.CatmullRomCurve3(pts);g.add(new THREE.Mesh(new THREE.TubeGeometry(c,20,.008,5),br));
+   for(let i=2;i<14;i++){const p=c.getPoint(i/14);const m=new THREE.Mesh(new THREE.SphereGeometry(.024+R()*.008,10,8),(i+k)%3?white:pink);m.position.copy(p);g.add(m)}}
+  return g};
+ N.shimekazari=()=>{const g=new THREE.Group(),straw=M('#cdbb7c'),strawD=M('#b9a466');
+  const L=1.1;for(let s=0;s<2;s++){const pts=[];for(let i=0;i<=60;i++){const t=i/60,x=-L/2+t*L,th=t<.45?1:1-(t-.45)/.55*.75,r=.02*th;pts.push(new THREE.Vector3(x,Math.sin(t*44+s*Math.PI)*r,Math.cos(t*44+s*Math.PI)*r))}
+   const tg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.03,8);const tp=tg.attributes.position;g.add(new THREE.Mesh(tg,s?straw:strawD))}
+  {const band=new THREE.Mesh(new THREE.TorusGeometry(.045,.006,6,20),M('#c9a23a',{metalness:.5,roughness:.4}));band.rotation.y=Math.PI/2;band.position.x=-L/2+.12;g.add(band)}
+  for(const sx of[-1,1]){const tuft=new THREE.Mesh(new THREE.ConeGeometry(.05,.16,8,1,true),straw);tuft.rotation.z=sx*Math.PI/2;tuft.position.x=sx*(L/2+.06);g.add(tuft)}
+  const R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4);
+  for(let i=0;i<60;i++){const x=-.24+i/60*.48,h=.34+R()*.08;const f=new THREE.Mesh(new THREE.CylinderGeometry(.004,.003,h,3),i%2?straw:strawD);f.position.set(x,-h/2-.02,.01+R()*.02);f.rotation.z=(x)*.25;g.add(f)}
+  const leaf=M('#3f6b35',{side:THREE.DoubleSide}),fern=M('#8fb07a',{side:THREE.DoubleSide});
+  for(const[x,a]of[[-.17,.4],[-.12,.1],[.15,-.3],[.2,-.6]]){for(let j=0;j<4;j++){const l=new THREE.Mesh(new THREE.SphereGeometry(.05,10,6),leaf);l.scale.set(.35,1,.08);l.position.set(x+(R()-.5)*.06,-.08-j*.035,.05);l.rotation.z=a+(R()-.5)*.6;g.add(l)}}
+  for(const x of[-.11,.11]){for(let j=0;j<9;j++){const w=.035-j*.0025;for(const sd of[-1,1]){const f=new THREE.Mesh(new THREE.SphereGeometry(.03,8,4),fern);f.scale.set(w/.03,.22,.06);f.position.set(x+sd*w*.9,-.1-j*.026,.06);f.rotation.z=sd*.45;g.add(f)}}}
+  const big=new THREE.Mesh(new THREE.SphereGeometry(.06,12,8),M('#2f5a2a',{side:THREE.DoubleSide}));big.scale.set(.32,1.3,.1);big.position.set(0,-.17,.07);g.add(big);
+  const sh=M('#fbf8f0',{side:THREE.DoubleSide});for(const x of[-.08,.12]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.035,.17),sh);p.position.set(x,-.25,.04);g.add(p)}
+  const o=new THREE.Mesh(new THREE.SphereGeometry(.07,18,14),M('#f08a22',{roughness:.55}));o.position.set(-.1,-.02,.09);g.add(o);
+  const tc=document.createElement('canvas');tc.width=128;tc.height=192;const tx=tc.getContext('2d');tx.fillStyle='#f3e2c0';tx.fillRect(0,0,128,192);tx.fillStyle='#1d1a18';tx.textAlign='center';tx.textBaseline='middle';tx.font='bold 92px "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif';tx.fillText('笑',64,98);
+  const tt=new THREE.CanvasTexture(tc);tt.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.BoxGeometry(.11,.16,.01),[M('#d9c39c'),M('#d9c39c'),M('#d9c39c'),M('#d9c39c'),new THREE.MeshStandardMaterial({map:tt,roughness:.8}),M('#d9c39c')]);tag.position.set(.06,-.04,.1);g.add(tag);
+  return g};
+ return N};
+
+window.makePine=function(THREE,opt){
+ const g=new THREE.Group(),R=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(opt.seed||7);
+ const bark=new THREE.MeshStandardMaterial({color:opt.bark||'#5a4636',roughness:1,flatShading:true});
+ const leafA=new THREE.MeshStandardMaterial({color:opt.leafA||'#2c3d2a',roughness:1});
+ const leafB=new THREE.MeshStandardMaterial({color:opt.leafB||'#3b4f33',roughness:1});
+ // trunk: curved, leaning
+ const pts=opt.trunk.map(p=>new THREE.Vector3(...p));const curve=new THREE.CatmullRomCurve3(pts);
+ const tg=new THREE.TubeGeometry(curve,40,1,9,false);
+ {const p=tg.attributes.position,n=tg.attributes.normal;const seg=41,rad=10;
+  for(let i=0;i<p.count;i++){const ring=Math.floor(i/(rad));const t=ring/(seg-1);const c=curve.getPoint(Math.min(1,t));const r=(opt.r0||.42)*(1-t*.72)+(t<.08?(.08-t)*3:0);
+   const dx=p.getX(i)-c.x,dy=p.getY(i)-c.y,dz=p.getZ(i)-c.z;const l=Math.hypot(dx,dy,dz)||1;const k=r*(1+.08*Math.sin(i*1.7));p.setXYZ(i,c.x+dx/l*k,c.y+dy/l*k,c.z+dz/l*k)}
+  tg.computeVertexNormals()}
+ g.add(new THREE.Mesh(tg,bark));
+ // branches + cloud pads
+ const pad=(x,y,z,s,mat)=>{const grp=new THREE.Group();grp.position.set(x,y,z);
+  const n=12+((R()*6)|0);for(let i=0;i<n;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(1,2),mat);const a=R()*6.28,d=R()*s*.6;
+   m.position.set(Math.cos(a)*d,(R()-.2)*s*.2,Math.sin(a)*d);const q=.3+R()*.3;m.scale.set(s*q,s*(.17+R()*.12),s*q*(.8+R()*.4));grp.add(m)}
+  return grp};
+ for(const b of opt.pads){const from=curve.getPoint(b.t),to=new THREE.Vector3(...b.at);
+  const br=new THREE.CatmullRomCurve3([from,from.clone().lerp(to,.5).add(new THREE.Vector3(0,.25,0)),to]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(br,10,b.w||.07,6,false),bark));
+  g.add(pad(to.x,to.y+.1,to.z,b.s,R()<.5?leafA:leafB))}
+ return g};
+
+</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script>
 window.addEventListener('error',function(e){var v=document.getElementById('vmsg');if(v&&!window.__ok)v.textContent='うまく起動できませんでした。ページを開き直してください。'});
@@ -382,7 +490,7 @@ const FIELD={x:2.6,z:-4.2,ry:.1,w:2.5,d:1.7,r:1.65};
 const nearHut=(x,z,m=0)=>Math.hypot(x-HUT.x,z-HUT.z)<HUT.r+m||Math.hypot(x-CEDAR.x,z-CEDAR.z)<CEDAR.r+m||Math.hypot(x-FIELD.x,z-FIELD.z)<FIELD.r+m;
 {const r=rng(77);for(let i=0;i<10;i++){const a=r()*Math.PI*2,t=1.07+r()*.3,s=.25+r()*.55;const rf=rimF(a);const sy=(s*.6+2)/2;const m=new THREE.Mesh(rockGeo(3,s*1.6,sy,s*1.3,.2,null,i),stoneMat);m.position.set(Math.cos(a)*RX*rf*t,s*.6-sy,Math.sin(a)*RZ*rf*t);m.rotation.y=r()*6;scene.add(m)}}
 const pair=new THREE.Group();
-const ELD={list:null,face:Math.PI/4,obst:[[0,0,.75],[1.6,1.35,1.0],[.88,-.58,.62],[.75,-1.95,.35],[2.3,-1.9,.35],[-2.3,1.8,.35]]};
+const ELD={list:null,face:Math.PI/4,obst:[[1.95,-.1,.45],[0,0,.75],[1.6,1.35,1.0],[.88,-.58,.62],[.75,-1.95,.35],[2.3,-1.9,.35],[-2.3,1.8,.35]]};
 {
  function jizo(h,stoneC,bibC){const g=new THREE.Group(),st=new THREE.MeshStandardMaterial({color:stoneC,roughness:.92});g.userData.mat=st;
   const prof=[[0,0],[.27,0],[.285,.05],[.26,.3],[.22,.55],[.15,.68],[.08,.72],[0,.73]].map(p=>new THREE.Vector2(p[0]*h,p[1]*h));
@@ -646,23 +754,9 @@ function mergeInto(acc,key,geo,m4){(acc[key]||(acc[key]=[])).push((geo.index?geo
 const _m4=new THREE.Matrix4(),_q4=new THREE.Quaternion(),_e4=new THREE.Euler(),_p4=new THREE.Vector3(),_s4=new THREE.Vector3();
 function M4(x,y,z,rx,ry,rz,sx,sy,sz){_e4.set(rx,ry,rz);_q4.setFromEuler(_e4);_p4.set(x,y,z);_s4.set(sx,sy??sx,sz??sx);return _m4.compose(_p4,_q4,_s4)}
 const cedar=(()=>{
- const g=new THREE.Group();g.position.set(CEDAR.x,groundY(CEDAR.x,CEDAR.z)-.06,CEDAR.z);g.scale.setScalar(.68);
- const bark=new THREE.MeshStandardMaterial({color:'#4b3428',roughness:1});
- const tg=new THREE.CylinderGeometry(.16,.5,9.6,16,14);tg.translate(0,4.8,0);
- {const p=tg.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.atan2(z,x);let k=1+.035*Math.sin(a*11+y*.6);if(y<1.3)k+=(1.3-y)*(.28+.12*Math.sin(a*5));p.setX(i,x*k);p.setZ(i,z*k)}tg.computeVertexNormals()}
- g.add(new THREE.Mesh(tg,bark));
- /* もみの木のように重なる枝 */
- const fg=new THREE.Group();g.add(fg);const R=rng(31),parts=[];
- const NT=9;for(let w=0;w<NT;w++){const tt=w/(NT-1),life=1-tt,y0=2.6+tt*6.6,rb=.55+2.25*Math.pow(life,1.1),ht=1.5+.9*life;
-  const cg=new THREE.ConeGeometry(rb,ht,48,3,true);const pp=cg.attributes.position;
-  for(let i=0;i<pp.count;i++){const x=pp.getX(i),y=pp.getY(i),z=pp.getZ(i),a=Math.atan2(z,x),rim=(ht/2-y)/ht;
-   const k=1+rim*(.07*Math.sin(a*7+w*1.3)+.05*Math.sin(a*13+w*2.1)+.03*(R()-.5));pp.setX(i,x*k);pp.setZ(i,z*k);pp.setY(i,y-rim*rim*.22*(1+.5*Math.sin(a*5+w)))}
-  cg.computeVertexNormals();cg.translate(0,y0+ht/2,0);cg.rotateY(R()*6);parts.push(cg);
-  const under=new THREE.CircleGeometry(rb*.9,32);under.rotateX(Math.PI/2);under.translate(0,y0+.08,0);parts.push(under)}
- {const tip=new THREE.ConeGeometry(.28,1.3,24,1,true);tip.translate(0,9.2+.9,0);parts.push(tip)}
- const lA=new THREE.MeshStandardMaterial({color:'#2a3b24',roughness:.95,side:THREE.DoubleSide});
- fg.add(new THREE.Mesh(mergeGeometries(parts.map(g=>g.index?g.toNonIndexed():g)),lA));
- scene.add(g);return{g,fg};
+ const g=new THREE.Group();g.position.set(CEDAR.x,groundY(CEDAR.x,CEDAR.z)-.06,CEDAR.z);g.scale.setScalar(.75);
+ const fg=window.makePine(THREE,{seed:5,r0:.62,trunk:[[0,0,0],[-.25,1.4,0],[.35,2.8,0],[-.15,4.0,.2],[.25,4.9,0]],pads:[{t:.35,at:[1.9,2.3,.4],s:1.5,w:.11},{t:.5,at:[-1.8,3.0,-.2],s:1.6,w:.11},{t:.65,at:[1.4,3.7,-.5],s:1.4,w:.1},{t:.8,at:[-1.1,4.3,.6],s:1.3,w:.1},{t:1,at:[.3,5.0,0],s:1.4,w:.1},{t:.9,at:[1.2,4.6,.4],s:1.0,w:.09}]});
+ g.add(fg);scene.add(g);return{g,fg};
 })();
 const field=(()=>{
  const g=new THREE.Group();g.position.set(FIELD.x,groundY(FIELD.x,FIELD.z)-.03,FIELD.z);g.rotation.y=FIELD.ry;
@@ -686,24 +780,24 @@ const field=(()=>{
 })();
 function updateProps(t){cedar.fg.rotation.z=Math.sin(t*.37)*.006;cedar.fg.rotation.x=Math.sin(t*.29+1)*.005}
 
-/* ───────── 期間のこよみ（〜2027年1月7日） ───────── */
-const SEASON=(()=>{const h=location.hash.replace('#','');let now=new Date();
- const m=/^newyear([1-7])$/.exec(h);if(m)now=new Date(2027,0,+m[1],10);else if(h==='archive')now=new Date(2027,0,9,10);
- const t=now.getTime(),a=new Date(2027,0,1).getTime(),b=new Date(2027,0,8).getTime();
- return{phase:t<a?'winter':t<b?'newyear':'archive',day:t>=a&&t<b?now.getDate():0}})();
+/* ───────── 期間のこよみ（2026年12月31日まで。1月1日 0時（日本時間）からはアーカイブ：見るだけ） ───────── */
+const ARCH_T=Date.UTC(2026,11,31,15,0,0);
+const SEASON=(()=>{const h=location.hash.replace('#','');let now=Date.now();
+ if(h==='archive')now=ARCH_T+36e5;else if(h==='lastday')now=ARCH_T-6*36e5;else if(h==='day30')now=ARCH_T-30*36e5;
+ const j=new Date(now+9*36e5);const day=j.getUTCMonth()===11?j.getUTCDate():0;
+ return{phase:now>=ARCH_T?'archive':'winter',day,forced:h==='archive',test:now!==Date.now()}})();
+const isArch=()=>SEASON.phase==='archive';
 const NY_TALK={
- 1:[['b','ことしも、よろしくお願いしますね'],['j','島の初日の出は、やっぱり夕焼け色じゃのう']],
- 2:[['b','お正月の空は、なんだか澄んでますねえ'],['j','空も、年がかわったのがわかるんじゃろ']],
- 3:[['b','三が日も、きょうでおしまいですね'],['j','あとすこしだけ、ここでのんびりしようかの']],
- 4:[['b','この島も、もうしばらくで眠りにつくのね'],['j','眠るだけじゃ。消えるわけではないぞ']],
- 5:[['b','あと三日で、ひとまずお別れですよ'],['j','そうか……文机の手紙、ちゃんと読んでおかんとな']],
- 6:[['b','あしたで、ひとまずお別れですよ'],['j','また、星になって会いにくるでな']],
- 7:[['j','きょうでおしまいじゃ。ようけ来てくれて、ありがとう'],['b','ことばも、ひかりも、ちゃんと持っていきますからね']]};
-if(SEASON.phase==='newyear'){skyU.ny.value=1}
+ 30:[['b','あしたで、ひとまずお別れですよ'],['j','そうか……おてがみ、ちゃんと読んでおかんとな']],
+ 31:[['j','きょうでおしまいじゃ。ようけ来てくれて、ありがとう'],['b','ことばも、ひかりも、ちゃんと持っていきますからね'],['j','また、会いにくるでな']]};
+const ARCH_LABEL='この星は、もとの軌道へ戻りました（archive星／2026年）';
+function applyArchive(){SEASON.phase='archive';document.body.classList.add('archived');const el=document.getElementById('season');el.textContent=ARCH_LABEL;
+ for(const id of['#pGift','#pRes','#pKeep'])if(document.querySelector(id+'.open'))closePanels();
+ const f=document.getElementById('letForm');if(f)f.hidden=true;try{renderLetters()}catch(e){}}
 {const el=document.getElementById('season');
- if(SEASON.phase==='newyear'){el.textContent=SEASON.day===7?'この星は、きょう もとの軌道へもどります':'この星は、1月7日に もとの軌道へもどります';
-  setTimeout(()=>showHint(SEASON.day===7?'あけましておめでとうございます。この星は、きょう もとの軌道へもどっていきます。':'あけましておめでとうございます。この星は、1月7日に もとの軌道へもどっていきます。'),2600)}
- else if(SEASON.phase==='archive')el.textContent='アーカイブの星 · 2026年の冬';}
+ if(SEASON.phase==='archive'){applyArchive();setTimeout(()=>showHint(ARCH_LABEL+'。いまは見ることだけができます。'),2600)}
+ else{if(SEASON.day===31)el.textContent='この星は、今夜 もとの軌道へもどります';
+  if(!SEASON.test){const ms=ARCH_T-Date.now();if(ms<2e9)setTimeout(()=>{applyArchive();showHint(ARCH_LABEL+'。いまは見ることだけができます。')},ms+500)}}}
 const NYP={top:[new THREE.Color('#7fa8d4'),.5],hor:[new THREE.Color('#f2d9be'),.35],sun:[new THREE.Color('#fff0dc'),.55],fog:[new THREE.Color('#d9e2ea'),.3],water:[new THREE.Color('#9fb8cf'),.4]};
 
 /* ───────── 小屋（外から見たところ） ───────── */
@@ -742,6 +836,7 @@ const hut=(()=>{
   const s=sprite(TEX.glow,0xffc890,1.1,.16);s.position.copy(l.position);g.add(s)}
  const hit=new THREE.Mesh(new THREE.BoxGeometry(W+1.2,3.6,D+1.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.6;g.add(hit);
  g.position.set(HUT.x,groundY(HUT.x,HUT.z)-.04,HUT.z);g.rotation.y=HUT.ry;scene.add(g);
+ {const sk=window.makeNY(THREE).shimekazari();sk.position.set(0,1.78,D/2+.1);sk.scale.setScalar(1.15);g.add(sk)}
  /* 飛び石 */
  {const f=new THREE.Vector3(Math.sin(HUT.ry),0,Math.cos(HUT.ry)),r=rng(12);for(let i=0;i<6;i++){const d=D/2+.95+i*.62,x=HUT.x+f.x*d+(r()-.5)*.25,z=HUT.z+f.z*d+(r()-.5)*.25;
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.26+r()*.08,.3,.08,9),stone);m.position.set(x,groundY(x,z)+.01,z);m.rotation.y=r()*3;m.scale.z=.8;scene.add(m)}}
@@ -829,7 +924,19 @@ function makeGift(it){
 function removeGift(o){if(o.mark){scene.remove(o.mark);o.mark=null}if(o.ro){scene.remove(o.ro.g);const i=residents.indexOf(o.ro);if(i>=0)residents.splice(i,1)}for(const k of['l','head','s','hit'])if(o[k]){scene.remove(o[k]);if(!o[k].isSprite&&o[k].geometry)o[k].geometry.dispose();o[k].material&&o[k].material.dispose()}}
 const _v=new THREE.Vector3();
 function starPos(o,t,out){const a=(t/o.per)*Math.PI*2+o.ph;return out.copy(o.c).addScaledVector(o.u,Math.cos(a)*o.r*1.6).addScaledVector(o.v,Math.sin(a)*o.r)}
-function updateGifts(dt,t){
+/* 見送りのことば（画面のまんなかに、ゆっくり） */
+let fwT=0;function showFarewell(k,l){const f=$('#farewell');$('#fwKind').textContent=k;$('#fwLine').textContent=l;f._t=performance.now()+900;f.classList.remove('on');void f.offsetWidth;setTimeout(()=>f.classList.add('on'),900);clearTimeout(fwT);fwT=setTimeout(()=>f.classList.remove('on'),9000)}
+addEventListener('pointerdown',()=>{const f=$('#farewell');if(f.classList.contains('on')&&performance.now()-(f._t||0)>2500)f.classList.remove('on')},true);
+/* 旅立ったあとに、しばらく残る光のあと */
+const AFTER=[];let afterTex=null;
+function spawnAfterglow(pos){if(!afterTex){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,240,215,.9)');g.addColorStop(.35,'rgba(255,220,180,.35)');g.addColorStop(1,'rgba(255,210,170,0)');x.fillStyle=g;x.fillRect(0,0,128,128);afterTex=new THREE.CanvasTexture(c)}
+ const m=new THREE.SpriteMaterial({map:afterTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0});const sp=new THREE.Sprite(m);sp.position.copy(pos);sp.scale.setScalar(.4);scene.add(sp);
+ const motes=[];for(let i=0;i<10;i++){const mm=new THREE.Sprite(new THREE.SpriteMaterial({map:afterTex,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));mm.position.copy(pos);mm.scale.setScalar(.08);mm.userData.v=new THREE.Vector3((Math.random()-.5)*.25,.15+Math.random()*.25,(Math.random()-.5)*.25);scene.add(mm);motes.push(mm)}
+ AFTER.push({sp,motes,t:0})}
+function updateAfter(dt){for(let i=AFTER.length-1;i>=0;i--){const a=AFTER[i];a.t+=dt;const k=a.t/9,op=a.t<1?a.t:Math.max(0,1-(a.t-1)/8);
+  a.sp.material.opacity=op*.55;a.sp.scale.setScalar(.4+k*.9);for(const m of a.motes){m.position.addScaledVector(m.userData.v,dt);m.material.opacity=op*.8*(.6+.4*Math.sin(a.t*3+m.id))}
+  if(a.t>9){scene.remove(a.sp);a.sp.material.dispose();for(const m of a.motes){scene.remove(m);m.material.dispose()}AFTER.splice(i,1)}}}
+function updateGifts(dt,t){updateAfter(dt);
  updateMarks(performance.now()/1000);
  for(const o of [...gifts.values()]){
   if(o.flying){flyStep(o,dt);continue}
@@ -850,7 +957,7 @@ function launch(o){const f=PENDING.get(o.it.id);PENDING.delete(o.it.id);if(f)o.a
 function launchFrom(){const r=gGo.getBoundingClientRect();const v=new THREE.Vector3((r.left+r.width/2)/innerWidth*2-1,-((r.top+r.height/2)/innerHeight)*2+1,.5).unproject(camera);return camera.position.clone().add(v.sub(camera.position).normalize().multiplyScalar(3))}
 function arrive(o,obj,dt){const a=o.arrive;if(!a)return;a.t+=dt;const k=smooth(clamp(a.t/2.8,0,1));_ar.copy(obj.position);obj.position.lerpVectors(a.from,_ar,k);obj.position.y+=Math.sin(Math.PI*k)*.6;o.pulse=Math.max(o.pulse,.6*(1-k));if(k>=1){o.arrive=null;o.pulse=1.4;if((o.it||o.data).kind!=='star')ripple(_ar.x,_ar.z,0xfff0d8,.8,Math.max(.012,groundY(_ar.x,_ar.z)+.03))}}
 function syncGifts(list){
- const keep=new Set();
+ try{syncKeep(list)}catch(e){window.__keepPend=list}const keep=new Set();
  for(const raw of list){const it=cleanItem(raw);if(!it)continue;if(it.flown){if(it.mine)MYFLOWN.set(it.id,it);const g=gifts.get(it.id);if(g){keep.add(it.id);startFly(g)}continue}keep.add(it.id);if(gifts.has(it.id)){const g=gifts.get(it.id);g.it.mine=it.mine;setMark(g)}if(!gifts.has(it.id)){const o=makeGift(it);gifts.set(it.id,o);setMark(o);if(booted&&it.kind!=='star'){o.pulse=1}if(PENDING.has(it.id))launch(o)}}
  for(const [id,o]of gifts)if(!keep.has(id)&&!o.flying){removeGift(o);gifts.delete(id)}
 }
@@ -894,19 +1001,52 @@ async function connect(){
  try{db=await window.claude.use('db')}catch(e){db=null}
  if(!db){refreshGifts();setNote();useLocalLetters();return}
  try{const u=await window.claude.use('user');if(u){me=await u.id();canWrite=await u.can('data.write');LETTERS.owner=!!(await u.isOwner());
-  const assets=await window.claude.use('assets').catch(()=>null);if(assets&&await u.canEdit()){skyAssets=assets;$('#bSky').hidden=false}}}catch(e){}
+  const assets=await window.claude.use('assets').catch(()=>null);}}catch(e){}
  connectLetters();
  db.collection('gifts').onSnapshot(s=>{const all=[];for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.items))for(const it of v.items)if(it&&typeof it==='object')all.push({...it,_own:d.id})}remote=all;refreshGifts()},()=>{});
  {let first=true;db.collection('res').onSnapshot(s=>{const all=[];for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.items))all.push(...v.items)}all.sort((a,b)=>(a.at||0)-(b.at||0));syncRes([...baseRes(),...all],!first);first=false},()=>{});migrateRes()}
  db.doc('config/sky').onSnapshot(s=>{const v=s.exists?s.data():null;const ids=v&&Array.isArray(v.ids)?v.ids.filter(x=>typeof x==='string').slice(0,40):[];const next=ids.map(id=>'/_blob/'+encodeURIComponent(id));if(next.join()===SKY_EXTRA.join())return;SKY_EXTRA=next;loadSkyFrom(PHOTOS,'files')},()=>{});
  setNote();
 }
-async function saveGift(it){logMe('gift',it.kind);
+/* ざるに置いていくもの（気配と同じ置き場所に、kind:'keep' としてしまう） */
+const KEEP_KINDS=[
+ {id:'acorn',name:'どんぐり',svg:'<path d="M10 14c0-4 3-6 7-6s7 2 7 6z"/><path d="M11 14c0 7 3 12 6 12s6-5 6-12"/><path d="M17 8V5"/>'},
+ {id:'camellia',name:'椿の花',svg:'<circle cx="17" cy="17" r="3"/><path d="M17 14c-2-5 2-8 4-6s1 5-1 6M20 17c5-1 7 3 5 5s-5 0-6-2M18 20c1 5-3 7-5 5s0-5 2-6M14 18c-5 1-7-3-5-5s5 0 6 2"/>'},
+ {id:'manju',name:'おまんじゅう',svg:'<path d="M7 23c0-7 4-11 10-11s10 4 10 11z"/><path d="M6 23h22"/><circle cx="17" cy="18" r="2"/>'},
+ {id:'mikan',name:'みかん',svg:'<circle cx="17" cy="19" r="8"/><path d="M17 11c1-2 3-3 5-3-1 2-3 3-5 3z"/>'},
+ {id:'pineneedle',name:'松葉',svg:'<path d="M17 27V22M17 22L10 7M17 22l7-15"/>'}];
+const KEEP_REACT={acorn:[['j','どんぐりか。こまをつくってやろうかのう'],['b','まあ、つやつやしてる']],
+ camellia:[['b','椿ですね。いい色だこと'],['j','落ちても、きれいな花じゃ']],
+ manju:[['j','おまんじゅうじゃ！'],['b','お茶をいれなおしましょうか']],
+ mikan:[['b','みかん。こたつがほしくなりますね'],['j','すじまで食べるのが、わしの流儀じゃ']],
+ pineneedle:[['j','松葉か。ふたつでひとつ、じゃのう'],['b','わたしたちみたいですね']]};
+const KEEP_IDS=KEEP_KINDS.map(k=>k.id),KEEP_DAY='yukuhoshi.keepday.v1';
+const isKeep=x=>x&&x.kind==='keep'&&KEEP_IDS.includes(x.what);
+function trimItems(a){const keeps=a.filter(isKeep);while(keeps.length>5){const o=keeps.shift();a.splice(a.indexOf(o),1)}
+ let others=a.filter(x=>!isKeep(x));while(others.length>24){const o=others.shift();a.splice(a.indexOf(o),1)}}
+function syncKeep(list){const seen=new Set();const ks=list.filter(x=>isKeep(x)&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({id:String(x.id).slice(0,40),what:x.what,at:Number(x.at)||0})).sort((a,b)=>b.at-a.at).slice(0,20);
+ const sig=ks.map(k=>k.id).join();if(sig===KEEP.sig)return;KEEP.sig=sig;KEEP.list=ks;
+ KEEP.inner.clear();ks.slice().reverse().forEach((k,i)=>{const o=KEEP.K[k.what]();const h=hashStr(k.id);const a=i*2.4+(h%100)/100,d=Math.min(.21,.04+Math.sqrt(i)*.055);
+  o.position.set(Math.cos(a)*d,.02+d*.12+Math.floor(i/12)*.035+(k.what==='manju'?.012:0)+(k.what==='mikan'?.02:0),Math.sin(a)*d);o.rotation.y=(h%628)/100;o.scale.setScalar(1.5);KEEP.inner.add(o)})}
+const keepOpts=$('#keepOpts');
+keepOpts.innerHTML=KEEP_KINDS.map(k=>`<button class="opt" data-k="${k.id}"><svg viewBox="0 0 34 34">${k.svg}</svg>${k.name}</button>`).join('');
+function openKeep(){const done=isArch()||store.get(KEEP_DAY)===dayKey(new Date());$('#keepMsg').textContent=isArch()?'この星はアーカイブになりました。ざるの中を見ることだけができます。':done?'きょうは、もう置いてくれましたね。またあした。':'';keepOpts.querySelectorAll('.opt').forEach(b=>b.disabled=done);openPanel('#pKeep')}
+keepOpts.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||b.disabled||isArch())return;const what=b.dataset.k;
+ keepOpts.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+ const it={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'keep',what,at:Date.now()};
+ try{if(db&&me){const ref=db.doc('gifts/'+me);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?s.data().items.slice():[];items.push(it);trimItems(items);await ref.set({items,at:Date.now()})}
+  else{const a=localGifts();a.push(it);trimItems(a);store.set(LOCAL_GIFTS,a);refreshGifts()}
+  store.set(KEEP_DAY,dayKey(new Date()));logMe('keep');
+  syncKeep([...KEEP.list.map(k=>({...k,kind:'keep'})),it]);
+  $('#keepMsg').textContent=KEEP_KINDS.find(k=>k.id===what).name+'を、ざるに置きました';
+  setTimeout(()=>{closePanels();queueLines(KEEP_REACT[what],true)},1100)}
+ catch(err){$('#keepMsg').textContent='うまく置けませんでした。';keepOpts.querySelectorAll('.opt').forEach(x=>x.disabled=false)}});
+async function saveGift(it){if(isArch())throw new Error('archived');logMe('gift',it.kind);
  if(db&&me){
   const ref=db.doc('gifts/'+me);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?s.data().items.slice():[];
-  items.push(it);while(items.length>30)items.shift();await ref.set({items,at:Date.now()});return 'shared';
+  items.push(it);trimItems(items);await ref.set({items,at:Date.now()});return 'shared';
  }
- const a=localGifts();a.push(it);while(a.length>30)a.shift();store.set(LOCAL_GIFTS,a);refreshGifts();return 'local';
+ const a=localGifts();a.push(it);trimItems(a);store.set(LOCAL_GIFTS,a);refreshGifts();return 'local';
 }
 function setNote(){const n=$('#gNote');if(!db)n.textContent='この画面では、置いた気配はこの端末の中にだけ灯ります。';else if(canWrite===false)n.textContent='この空間に気配を置くには、参加できる共有（編集または参加の権限）が必要です。';else n.textContent='置いた気配は、この空間を訪れる人みんなに見えます。';
  const rn=$('#resNote');if(!db)rn.textContent='この画面では、迎えた住人はこの端末の中にだけ記憶されます。';else if(canWrite===false)rn.textContent='住人を迎えるには、参加できる共有（編集または参加の権限）が必要です。';else rn.textContent='迎えた住人は、この世界に記録され、訪れる人みんなに見えます。'}
@@ -927,6 +1067,10 @@ async function loadSkyFrom(srcs,tag){const n=++skyLoadN;
 }
 const PHOTOS=Array.from({length:11},(_,i)=>'sky/'+String(i+1).padStart(2,'0')+'.jpg');
 loadSkyFrom(PHOTOS,'files');
+/* sky フォルダに 13.jpg, 14.jpg… と番号で足した写真も、空にくわえる */
+async function probeSky(dir,start){const out=[];for(let i=start;i<80;i++){const s=dir+String(i).padStart(2,'0')+'.jpg';if(!await loadImg(s).then(()=>true,()=>false))break;out.push(s)}return out}
+(async()=>{if(!/^https?:$/.test(location.protocol))return;
+ const more=await probeSky('sky/',13);if(more.length)loadSkyFrom([...PHOTOS,...more],'files')})();
 
 /* ───────── ポストプロセス ───────── */
 const composer=new EffectComposer(renderer);
@@ -975,7 +1119,7 @@ function setWalkUI(on){const b=$('#bWalk');b.setAttribute('aria-label',on?'空�
 function enterWalk(){if(WALK.on||tween||MODE==='room')return;if(MODE==='over'){OVER.pos.copy(camera.position);OVER.target.copy(controls.target)}CLOUD.on=false;CLOUD.raining=false;MODE='walk';controls.enabled=false;hideLetter();
  const d=new THREE.Vector3(OVER.pos.x,0,OVER.pos.z).normalize();const x=d.x*RX*.6,z=d.z*RZ*.6;
  WALK.yaw=Math.atan2(x,z);WALK.pitch=-.04;WALK.dest=null;const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(WALK.pitch,WALK.yaw,0,'YXZ'));
- tweenTo(new THREE.Vector3(x,groundY(x,z)+EYE,z),q,3.4,1.2,()=>{WALK.on=true;camera.rotation.order='YXZ';showHint('歩きたいところに、そっと触れて')});setWalkUI(true)}
+ tweenTo(new THREE.Vector3(x,groundY(x,z)+EYE,z),q,3.4,1.2,()=>{WALK.on=true;camera.rotation.order='YXZ';showHint('歩きたいところに、触れてください')});setWalkUI(true)}
 function exitWalk(){if(!WALK.on||tween)return;WALK.on=false;MODE='over';WALK.dest=null;tmpCam.position.copy(OVER.pos);tmpCam.lookAt(OVER.target);
  tweenTo(OVER.pos,tmpCam.quaternion,3.4,1.5,()=>{controls.target.copy(OVER.target);controls.enabled=true;controls.update()});setWalkUI(false)}
 $('#bWalk').addEventListener('click',()=>{closePanels();WALK.on?exitWalk():enterWalk()});
@@ -987,7 +1131,7 @@ function exitCloud(){if(tween||MODE!=='cloud')return;CLOUD.on=false;CLOUD.rainin
 $('#bCloud').addEventListener('click',()=>{closePanels();MODE==='cloud'?exitCloud():enterCloud()});
 function fadeSwap(fn){const v=$('#veil');$('#vmsg').textContent='';v.style.transition='opacity .7s';v.classList.remove('off');setTimeout(()=>{fn();requestAnimationFrame(()=>v.classList.add('off'))},760)}
 function enterRoom(){if(tween||MODE==='room')return;logMe('room');roomFrom=MODE;MODE='room';controls.enabled=false;WALK.dest=null;hideLetter();closePanels();
- fadeSwap(()=>{rp.scene=room;rp.camera=isoCam;fitIso();placeIso();document.body.classList.add('in-room');ROOM.queue=helloLines();ROOM.nextAt=performance.now()/1000+1.4;ROOM.idle=false;showHint('ろうそくや道具に触れてみて。文机には手紙が置けます')})}
+ fadeSwap(()=>{rp.scene=room;rp.camera=isoCam;fitIso();placeIso();document.body.classList.add('in-room');ROOM.queue=helloLines();ROOM.nextAt=performance.now()/1000+1.4;ROOM.idle=false;showHint('ろうそくや道具に触れてみて。文机には手紙が、ざるにはちいさな贈りものが置けます')})}
 function exitRoom(){if(MODE!=='room')return;closePanels();fadeSwap(()=>{rp.scene=scene;rp.camera=camera;document.body.classList.remove('in-room');hideSay();MODE=roomFrom;if(MODE==='over')controls.enabled=true})}
 
 const _f=new THREE.Vector3(),_r=new THREE.Vector3(),_m=new THREE.Vector3();
@@ -1020,40 +1164,41 @@ function placeLetter(){const L=$('#letter');if(!letTarget)return;const obj=letTa
  L.style.transform=`translate(${x}px,${y}px) translate(-50%,calc(-100% - 22px))`}
 function showLetter(it,o){letTarget=o||null;
  const L=$('#letter');L.classList.remove('on');clearTimeout(letterT);
- setTimeout(()=>{$('#lTxt').textContent=it.msg||'•••';const d=it.at?new Date(it.at):null;const when=d?`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`:'';$('#lWho').textContent=[it.name?'— '+it.name:'',when].filter(Boolean).join('　');renderActs(it);L.classList.add('on');letterT=setTimeout(hideLetter,it.mine?26000:14000)},L.classList.contains('on')?700:0);
+ setTimeout(()=>{$('#lTxt').textContent=it.msg||'...';const d=it.at?new Date(it.at):null;const when=d?`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`:'';$('#lWho').textContent=[it.name?'— '+it.name:'',when].filter(Boolean).join('　');renderActs(it);L.classList.add('on');letterT=setTimeout(hideLetter,it.mine?26000:14000)},L.classList.contains('on')?700:0);
  fadeHint();
 }
 function hideLetter(){$('#letter').classList.remove('on')}
 
 /* ───────── 気配の一日（ふりかえり） ───────── */
 const FLY={
- fluff:{b:'遠くへ飛ばす',l:'風にのって、遠くへ。いつか、あなたのすぐそばを通りかかるかもしれません。',d:70,u:10,s:8},
- bird:{b:'遠くへ行く',l:'いつか、あなたの見上げる空を飛んでいるかもしれません。',d:170,u:30,s:10},
+ fluff:{b:'遠くへ飛ばす',l:'風まかせ、どこまでも。いつか、あなたのすぐそばを通りかかるかもしれません。',d:70,u:10,s:8},
+ bird:{b:'遠くへ行く',l:'いま、あなたの見上げる空を飛んでいるかもしれません。',d:170,u:30,s:10},
  butterfly:{b:'遠くへ行く',l:'いつか、あなたの庭先にとまるかもしれません。',d:50,u:6,s:9},
- firefly:{b:'遠くへ送る',l:'小さな光は、水平線のほうへ。いつか、あなたの帰り道をそっと照らすかもしれません。',d:60,u:3,s:9},
- star:{b:'空へ見送る',l:'さあ、あなたの願い事を叶えにいきます。',d:140,u:90,s:7},
+ firefly:{b:'遠くへ送る',l:'小さな光は、水平線のほうへ。またね。',d:60,u:3,s:9},
+ star:{b:'空へ見送る',l:'あなたはすばらしい。',d:140,u:90,s:7},
  walker:{b:'あたらしい軌道へ',l:'今夜、空を見上げて。',d:30,u:80,s:10},
  flower:{b:'土へ還る',l:'また会いましょう、すぐそばで。',d:0,u:-.45,s:5},
  konpeito:{b:'空へ放す',l:'ひかりは、ふわりと空へ。いつか、あなたの窓のあかりにまぎれているかもしれません。',d:30,u:40,s:9}};
 const KN={star:'流れ星',firefly:'ひかり',fluff:'わたげ',walker:'星の住人',konpeito:'ひかり',butterfly:'蝶',bird:'鳥',flower:'花'};
 const MYLOG_KEY='yukuhoshi.mylog.v1';
 function logMe(type,kind){try{const a=store.get(MYLOG_KEY)||[];a.push({t:Date.now(),type,kind:kind||''});while(a.length>300)a.shift();store.set(MYLOG_KEY,a)}catch(e){}}
-const MYLINES={letter:['あなたが文机に手紙を残すのを、そっと見ていた','あなたの手紙が、じじさまとばばさまに届いたらしい'],
+const MYLINES={letter:['あなたが手紙を残すのを、そっと見ていた','あなたの手紙が、じじさまとばばさまに届いたらしい'],
  gift:['あなたが新しい{k}を島に置くのを見て、うれしくなった'],res:['あなたが迎えた{k}に、あいさつをした'],
  room:['あなたが小屋に入っていくのを、外から見ていた'],candle:['あなたが灯したろうそくの火が、小屋の窓に映っていた'],tea:['あなたが淹れたお茶の湯気が、窓からのぼっていった']};
 const COMMON=[
  'じじさまが小屋の窓から、こちらに気づいた','ばばさまに「どこから来たの」と聞かれた','水面にうつった自分を、しばらく見ていた',
- '空の写真が入れかわる瞬間を、見とどけた','遠くで流れ星がひとつ、すーっと流れた','なにもせず、ただ水の音を聞いていた',
- 'じじさまとばばさまの話し声が、障子ごしに聞こえた','囲炉裏のほうから、お茶の香りがしてきた','すすきの穂が、こそばゆかった',
- '夕日がいちばん赤くなるのを、待っていた','風の向きがかわって、すこしだけ寒かった','雲のかたちが、だれかの横顔に見えた'];
+ '景色が入れかわる瞬間を、見とどけた','遠くで流れ星がひとつ、すーっと流れた','なにもせず、ただ水の音を聞いていた',
+ 'じじさまとばばさまの話し声が、障子ごしに聞こえた','火鉢のほうから、お茶の香りがしてきた','すすきの穂が、こそばゆかった',
+ '夕日がいちばん赤くなるのを、待っていた','風の向きがかわって、すこしだけ寒かった','雲のかたちが、だれかの横顔に見えた',
+ '小さな畑の葉っぱに、小さな虫がとまっていた','ばばさまが畑の様子を見にきて、独り言をいっていた','じじさまが畑の土を触って、うなずいていた','木の根もとで、ひと休みした','夕日が枝のあいだから、細く差していた','雲がゆっくりちぎれて、小さくなった','じじさまのくしゃみが、外まで聞こえてきた','どこからか、お餅の焼けるような匂いがした気がした','近くを通りかかった鳥と、一瞬だけ目が合った','なんだか眠くなって、うとうとした','お茶をすする音が、静かな水辺にひびいた','誰かの足音がした気がして、ふりかえった','じじさまとばばさまが、同じタイミングで笑っていた','今日はとくになにも起きなかったけれど、それがよかった','じじさまが「お茶はどこじゃ」と探していたが、手に持っていた','ばばさまの鼻歌が、途中からよくわからない節になっていた','じじさまが畑の野菜に「おいしそうじゃの」と小声で話しかけていた','じじさまがうたた寝をして、自分のいびきで起きていた','火鉢でお餅を焼いているらしく、ぷくっと膨らむ気配がした','小屋の戸がすこしだけ開いていて、味噌汁の匂いがした','じじさまが熊手を持ったまま、空を見上げて固まっていた','「たかさごや〜」と鼻歌が聞こえてきたが、途中で節が迷子になっていた','じじさまが「お前百まで、わしゃ九十九まで」と歌いながら、火鉢の灰を丁寧にならしていた','じじさまが「浦舟に帆をあげて〜」と口ずさみながら、畑のジョウロに水を汲んでいた'];
 const BYKIND={
- fluff:['風にのって、島をひとまわりした','じじさまの頭に、ふわりと乗った。くしゃみをされた','野の花のうえで、ひと休みした','ばばさまの肩にとまって、いっしょにお茶をのんだ気分になった','高くのぼって、島ぜんぶを見おろした','すすきの穂にまぎれて、仲間のふりをした','水面すれすれを、そっと渡った'],
+ fluff:['風にのって、島をひとまわりした','じじさまの頭に、ふわりと乗った。くしゃみをされた','野の花のうえで、ひと休みした','ばばさまの肩にとまって、いっしょにお茶をのんだ気分になった','高くのぼって、島ぜんぶを見おろした','すすきの穂にまぎれて、仲間のふりをした','水面すれすれを、そっと渡った','すすきの穂に引っかかって、しばらく抜け出せなかった'],
  firefly:['石のかげで、小さく灯っていた','星の住人に「まぶしいね」と言われた','ほかのひかりと、明滅をそろえてみた','障子のすきまから、小屋のなかを照らした','野の花と、どちらが明るいか比べっこをした'],
  star:['空を一周して、島の上に戻ってきた','雲のふちを、なぞるように流れた','水平線のむこうまで行って、また戻ってきた','小屋の屋根の上を通るとき、じじさまが見上げた'],
- walker:['島のふちを歩いて、水をのぞきこんだ','小屋の前の飛び石を、ひとつずつ数えた','じじばばの小屋の前で、おじぎをした','すすきの林で、かくれんぼをした','つまずいて、すこし光った','ほかの星の住人と、腕の数をくらべた'],
+ walker:['島のふちを歩いて、水をのぞきこんだ','小屋の前の飛び石を数えた','じじばばの小屋の前で、おじぎをした','すすきの林で、かくれんぼをした','つまずいて、すこし光った','ほかの星の住人と、腕の数をくらべた','ぼくってトマトのヘタの形をイメージしてつくられたんだ'],
  konpeito:['島の上を、ゆっくり三周した','水面に近づいて、自分の光にみとれた','ばばさまに「甘そうね」と言われた'],
  butterfly:['野の花から野の花へ、渡りあるいた','じじさまの鼻先にとまった','水面すれすれを飛んで、自分の影とおどった','行灯のあかりに、すこし近づきすぎた'],
- bird:['雲の上まで行って、島を見おろした','小屋の屋根の千木に、すこしだけとまった','水平線の向こうの、まだ知らない空を見た','ほかの鳥と、しばらく並んで飛んだ'],
+ bird:['雲の上まで行って、島を見おろした','小屋の屋根に、すこしだけとまった','水平線の向こうの、まだ知らない空を見た','ほかの鳥と、しばらく並んで飛んだ'],
  flower:['星の住人が、そばで足をとめた','蝶がやってきて、すこし話をした','風にゆれて、ばばさまに「きれいね」と言われた','すすきと、背くらべをした','夜になって、灯りのようにふくらんだ']};
 const dayKey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1062,7 +1207,7 @@ function otherName(o){const n=o.it.name?o.it.name+'さんの':'だれかの';ret
 function storyFor(it,d0){
  const R=rng(hashStr(it.id+'|'+dayKey(new Date(d0))));const lines=[];const now=Date.now();
  const from=Math.max(d0+5.5*36e5,it.at||0),to=Math.min(d0+23.6*36e5,now,it.flown||Infinity);
- if(it.at>=d0&&it.at<d0+864e5)lines.push([it.at,'あなたの手から、この島へ。「'+it.msg.slice(0,24)+(it.msg.length>24?'…':'')+'」']);
+ if(it.at>=d0&&it.at<d0+864e5)lines.push([it.at,'あなたの手から、この星へ。「'+it.msg.slice(0,24)+(it.msg.length>24?'…':'')+'」']);
  if(to>from){
   const others=[...gifts.values()].filter(o=>o.it.id!==it.id&&!o.flying);
   const pool=[...(BYKIND[it.kind]||[]),...(BYKIND[it.kind]||[]),...COMMON];
@@ -1071,14 +1216,16 @@ function storyFor(it,d0){
   if(residents.some(o=>o.data.kind==='walker'))pool.push('星の住人と、すれちがった');
   if(residents.some(o=>o.data.kind==='bird'))pool.push('鳥の影が、頭の上をとおりすぎた');
   if(ROOM.state.candles.some(Boolean))pool.push('小屋のろうそくの火が、窓のむこうでゆれていた');
-  const n=Math.min(3+((R()*3)|0),Math.max(1,Math.floor((to-from)/27e5)));const used=new Set();
+  const act=(others.length>0)+(others.length>6)+(residents.length>0)+(ROOM.state.candles.some(Boolean)?1:0)+((store.get(MYLOG_KEY)||[]).length>3?1:0);
+  const n=Math.min(4+Math.min(3,act)+((R()*2)|0),Math.max(1,Math.floor((to-from)/18e5)));const used=new Set();
   let morn=false;const ts=[];for(let i=0;i<n;i++)ts.push(from+R()*(to-from));ts.sort((a,b)=>a-b);
   for(const t of ts){let k,g=0;do{k=(R()*pool.length)|0}while(used.has(pool[k])&&++g<20);used.add(pool[k]);
-   let s=pool[k];const h=new Date(t).getHours();if(h<9&&!morn){morn=true;if(R()<.6)s='島の朝は、きょうも夕焼け色だった。'+s}lines.push([t,s])}}
+   let s=pool[k];const h=new Date(t).getHours();if(h<9&&!morn){morn=true;if(R()<.6)s='星の朝は、きょうも夕焼けだった。'+s}lines.push([t,s])}}
  for(const e of(store.get(MYLOG_KEY)||[])){if(e.t>=Math.max(from,d0)&&e.t<=to&&e.t>it.at){const L=MYLINES[e.type];if(L)lines.push([e.t,L[(R()*L.length)|0].replace('{k}',KN[e.kind]||'気配')])}}
  if(it.flown&&it.flown>=d0&&it.flown<d0+864e5)lines.push([it.flown,(FLY[it.kind]||FLY.fluff).l]);
  lines.sort((a,b)=>a[0]-b[0]);
- const seen=new Set();return lines.filter(l=>{const k=hm(l[0])+l[1];if(seen.has(k))return false;seen.add(k);return true});
+ const seen=new Set();const out=lines.filter(l=>{const k=hm(l[0])+l[1];if(seen.has(k))return false;seen.add(k);return true});
+ while(out.length>8)out.splice(1+((R()*(out.length-2))|0),1);return out;
 }
 const DAY={it:null,d:0};
 function openDay(it,d){DAY.it=it;const first=dayStart(it.at||Date.now()),last=dayStart(Math.min(Date.now(),it.flown||Infinity));DAY.first=first;DAY.last=last;DAY.d=d??last;renderDay();openPanel('#pDay')}
@@ -1103,9 +1250,9 @@ function flyStep(o,dt){if(o.flying.star)return starStep(o,dt);const f=o.flying,F
  if(f.obj.material){f.obj.material.opacity=.9*fade;f.obj.material.rotation=Math.sin(f.t*1.5)*.5}else f.obj.scale.setScalar(Math.max(.001,f.sc*(.25+.75*fade)));
  if(o.ro&&o.ro.data.kind==='bird')f.obj.rotation.set(0,Math.atan2(-f.dir.x,-f.dir.z),0);
  if(o.hit)o.hit.position.set(0,-99,0);if(k>=1){removeGift(o);gifts.delete(o.it.id)}}
-async function flyAway(it){
+async function flyAway(it){if(isArch())return;
  const o=gifts.get(it.id);if(o)startFly(o);hideLetter();logMe('flown',it.kind);
- showHint((FLY[it.kind]||FLY.fluff).l);
+ showFarewell(KN[it.kind]+'を見送りました',(FLY[it.kind]||FLY.fluff).l);if(o){const src=o.s||o.head||(o.ro&&o.ro.g)||o.hit;if(src)spawnAfterglow(src.position)}
  const t=Date.now();it.flown=t;MYFLOWN.set(it.id,{...it});
  try{if(db&&me){const ref=db.doc('gifts/'+me);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?s.data().items.slice():[];const i=items.findIndex(x=>x&&x.id===it.id);if(i>=0){items[i]={...items[i],flown:t};await ref.set({items,at:Date.now()})}}
   else{const a=localGifts();const x=a.find(x=>x&&x.id===it.id);if(x){x.flown=t;store.set(LOCAL_GIFTS,a)}}}catch(e){}
@@ -1113,7 +1260,7 @@ async function flyAway(it){
 function renderMine(){const box=$('#myList');box.textContent='';const mine=[...gifts.values()].filter(o=>o.it.mine&&!o.flying).map(o=>o.it).sort((a,b)=>b.at-a.at).slice(0,12);
  $('#myWrap').hidden=!mine.length;for(const it of mine){const b=document.createElement('button');b.className='mine';b.textContent=(it.flown?'旅立った ':'')+KN[it.kind]+'「'+it.msg.slice(0,10)+(it.msg.length>10?'…':'')+'」';b.addEventListener('click',()=>{const o=gifts.get(it.id);if(o&&!it.flown&&MODE!=='room'){closePanels();lastInput=performance.now();o.pulse=1.5;showLetter(o.it,o)}else openDay(it)});box.append(b)}}
 function renderActs(it){const box=$('#lActs');box.textContent='';if(!it.mine)return;const a=document.createElement('button');a.textContent='きょうの一日';a.addEventListener('click',e=>{e.stopPropagation();openDay(it)});box.append(a);
- if(!it.flown){const b=document.createElement('button');b.textContent=(FLY[it.kind]||FLY.fluff).b;b.addEventListener('click',e=>{e.stopPropagation();flyAway(it)});box.append(b)}}
+ if(!it.flown&&!isArch()){const b=document.createElement('button');b.textContent=(FLY[it.kind]||FLY.fluff).b;b.addEventListener('click',e=>{e.stopPropagation();flyAway(it)});box.append(b)}}
 
 /* ───────── パネル ───────── */
 function openPanel(id){closePanels(true);hideLetter();$(id).classList.add('open');document.body.classList.add('ui-open')}
@@ -1123,16 +1270,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){closePanels();hideLetter()}}
 $('#bRes').addEventListener('click',()=>{renderRes();openPanel('#pRes')});
 $('#bGift').addEventListener('click',()=>{setNote();renderMine();$('#gSub').textContent=WALK.on?'いま立っている場所に置きます。':'';openPanel('#pGift');setTimeout(()=>$('#gMsg').focus({preventScroll:true}),350)});
 $('#resToGift').addEventListener('click',()=>$('#bGift').click());
-$('#bSky').addEventListener('click',()=>{$('#skyMsg').textContent='';openPanel('#pSky')});
+
 
 const resOpts=$('#resOpts');
 resOpts.className='opts three';resOpts.innerHTML=KINDS.filter(k=>['walker','konpeito','butterfly','bird'].includes(k.id)).map(k=>`<button class="opt" data-k="${k.id}"><svg viewBox="0 0 34 34">${k.svg}</svg>${k.name}</button>`).join('');
 function renderRes(msg){$('#nRes').textContent=msg||(WALK.on?'いま立っているあたりに、迎えます。':'この水辺に、だれを迎えましょう。')}
-resOpts.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b)return;const k=b.dataset.k;
+resOpts.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||isArch())return;const k=b.dataset.k;
  if(db&&canWrite===false){renderRes('住人を迎えるには、参加できる共有が必要です。');return}
  if(RES.filter(r=>r.kind===k).length>=LIMIT[k]){renderRes('この住人は、いまちょうどいっぱいです。');return}
  const near=WALK.on&&k==='butterfly'?standSpot():null;
- const r=newRes(k,near);try{await saveRes(r)}catch(err){renderRes('うまく迎えられませんでした。参加できる共有で開いているか、確かめてください。');return}
+ const r=newRes(k,near);try{await saveRes(r)}catch(err){renderRes('うまく迎えられませんでした。');return}
  b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)});
 const giftOpts=$('#giftOpts');let gKind='star';
 giftOpts.innerHTML=GIFT_KINDS.filter(k=>k.id!=='konpeito').map(k=>`<button class="opt${k.id===gKind?' on':''}" data-k="${k.id}" aria-pressed="${k.id===gKind}"><svg viewBox="0 0 34 34">${k.svg}</svg>${k.name}</button>`).join('');
@@ -1152,18 +1299,9 @@ gGo.addEventListener('click',async()=>{
  if(!REDUCED)PENDING.set(it.id,launchFrom());
  try{await saveGift(it);gMsg.value='';$('#gCnt').textContent='0 / 80';closePanels();updGo();
   {const o=gifts.get(it.id);if(o&&PENDING.has(it.id))launch(o);else if(o&&REDUCED){o.pulse=1.4;if(o.s)ripple(o.s.position.x,o.s.position.z,0xfff0d8,.8)}}
- }catch(e){PENDING.delete(it.id);$('#gNote').textContent='うまく置けませんでした。参加できる共有で開いているか、確かめてください。';gGo.disabled=false}
+ }catch(e){PENDING.delete(it.id);$('#gNote').textContent='うまく置けませんでした。';gGo.disabled=false}
 });
 
-$('#skyFile').addEventListener('change',async e=>{
- const files=[...e.target.files].slice(0,10);if(!files.length||!skyAssets)return;const m=$('#skyMsg');m.textContent='空をのせています…';
- try{const ids=[];for(const f of files){const r=await skyAssets.upload(f);ids.push(r.id)}
-  const cur=await db.doc('config/sky').get();const old=cur.exists&&Array.isArray(cur.data().ids)?cur.data().ids.slice():[];
-  await db.doc('config/sky').set({ids:[...old,...ids].slice(-40),at:Date.now()});m.textContent=`${ids.length}枚、空に加わりました`;
- }catch(err){m.textContent='うまくのせられませんでした'}
- e.target.value='';
-});
-$('#skyReset').addEventListener('click',async()=>{if(!db)return;try{await db.doc('config/sky').set({ids:[],at:Date.now()});$('#skyMsg').textContent='足した写真をはずしました'}catch(e){}});
 
 /* ───────── 小屋のなか（アイソメトリックの部屋） ───────── */
 const room=new THREE.Scene();room.background=new THREE.Color('#151117');
@@ -1272,11 +1410,16 @@ const TEA={cups:[new THREE.Vector3(.75,.17,-.45),new THREE.Vector3(1.0,.17,-.7)]
  const pot=new THREE.Mesh(new THREE.SphereGeometry(.13,18,12),cer);pot.scale.y=.8;pot.position.set(.72,.2,-.75);room.add(pot);
  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.015,.03,.14,8),cer);sp.position.set(.84,.22,-.72);sp.rotation.z=-1;room.add(sp);
  hitBox(.9,.5,.8,.88,.2,-.58,'tea')}
+/* 餅花 */
+{const m=window.makeNY(THREE).mochibana();m.position.set(1.55,.06,-1.7);room.add(m)}
+/* ざる（置いていくもの） */
+const KEEP={K:window.makeItems(THREE),g:new THREE.Group(),inner:new THREE.Group(),list:[],sig:''};
+{KEEP.g.position.set(1.95,.06,-.1);KEEP.g.add(KEEP.K.zaru());KEEP.g.add(KEEP.inner);room.add(KEEP.g);hitBox(.62,.3,.62,1.95,.12,-.1,'keep');if(window.__keepPend)syncKeep(window.__keepPend)}
 /* 吊り電灯（和紙のかさ） */
 const lampMat=RM('#f5ead6',.9,{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:0,side:THREE.DoubleSide});
 const lampL=new THREE.PointLight(0xffc88a,0,11,1.3);
 {const x=1.5,y=2.35,z=-1.0;rb(.012,1.4,.012,dark,x,y+.85,z);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.2,.38,.34,24,1,true),lampMat);sh.position.set(x,y,z);room.add(sh);
- ROOM.bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(2.4,1.9,1.3)}));ROOM.bulb.position.set(x,y-.1,z);room.add(ROOM.bulb);
+ ROOM.bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:new THREE.Color(1.2,1.05,.85)}));ROOM.bulb.position.set(x,y-.1,z);room.add(ROOM.bulb);
  lampL.position.set(x,y-.2,z);room.add(lampL);hitBox(.9,.9,.9,x,y,z,'lamp')}
 /* 文机と文箱（往復書簡の場所） */
 {const x=1.6,z=1.35;rb(1.3,.06,.62,wood,x,.42,z);for(const[a,b]of[[-.58,-.25],[.58,-.25],[-.58,.25],[.58,.25]])rb(.06,.4,.06,dark,x+a,.2,z+b);
@@ -1312,10 +1455,9 @@ function updateSteam(dt,t){for(let i=steam.length-1;i>=0;i--){const o=steam[i],u
 /* ───── じじばばの語らい ───── */
 const TALK=[
  {w:c=>1,l:[['j','今日の夕焼けは、ずいぶん長いのう'],['b','沈むのが惜しいんでしょうよ'],['j','わしらと同じじゃな']]},
- {w:c=>1,l:[['b','さっき、星がひとつ流れましたよ'],['j','どこへ行ったんじゃろ'],['b','だれかの願いのところへ']]},
+ {w:c=>1,l:[['b','さっき、星がひとつ流れましたよ'],['j','どこへ行ったんじゃろ'],['b','どこかの空の、つづきかしら']]},
  {w:c=>1,l:[['j','ばあさんや'],['b','はい'],['j','……呼んでみただけじゃ'],['b','ふふ']]},
  {w:c=>1,l:[['j','この島に来て、どれくらいになるかのう'],['b','数えるのは、やめたじゃないですか'],['j','そうじゃった、そうじゃった']]},
- {w:c=>1,l:[['j','松の木でもあれば、もっと高砂らしいんじゃがの'],['b','ないものを数えるより、あるものを数えましょ']]},
  {w:c=>!c.tea,l:[['j','どれ、茶でも淹れようかの'],['b','あら、うれしい'],['j','……急須はどこじゃったかの'],['b','ふふ、いつもの棚ですよ']]},
  {w:c=>c.tea,l:[['b','いい香りですねえ'],['j','湯気というのは、のぼっていくのが好きなんじゃな'],['b','空に帰るんですよ']]},
  {w:c=>c.lit===0&&!c.lamp,l:[['j','ちと暗いのう'],['b','灯りをともしてくれる人を、待ちましょう']]},
@@ -1325,16 +1467,21 @@ const TALK=[
  {w:c=>!c.win,l:[['b','障子のむこうが、あかね色ですよ'],['j','あけてもらえんかのう']]},
  {w:c=>c.rain,l:[['b','雨の音がしましたね'],['j','雲が遊びに来たんじゃろ'],['b','すすきが喜んでますよ']]},
  {w:c=>c.gifts>0,l:[['j','水辺に、だれかの言葉が灯っとる'],['b','あとで読みに行ってあげてくださいな']]},
- {w:c=>c.letters>0,l:[['b','わたしたちに、お手紙が届いてましたよ'],['j','ありがたいのう。返事はゆっくり書こう。手紙は待つのも楽しみのうちじゃ']]},
+ {w:c=>c.letters>0,l:[['b','わたしたちに、お手紙が届いてましたよ'],['j','ありがたいのう。返事はゆっくり書こう。']]},
  {w:c=>c.bfly,l:[['b','蝶が一羽、障子のむこうを通りましたよ'],['j','光っとったか'],['b','ええ、ほんのり']]},
  {w:c=>c.hour>=18||c.hour<4,l:[['b','もう夜ですねえ'],['j','ここでは夕日が沈まん。ありがたいことじゃ']]},
- {w:c=>c.hour>=4&&c.hour<11,l:[['j','朝じゃというのに、ここは夕方じゃのう'],['b','いつでも「おかえり」の時間なんですよ']]},
- {w:c=>1,l:[['b','鳥たちは、どこまで飛んでいくんでしょう'],['j','空の端まで行って、また戻ってくるんじゃ'],['b','わたしたちみたいに？'],['j','ふぉっふぉっ']]},
- {w:c=>1,l:[['b','金平糖さんたち、今日もきらきらしてましたよ'],['j','甘いんじゃろか'],['b','食べちゃだめですよ']]},
+ {w:c=>c.hour>=4&&c.hour<11,l:[['j','朝じゃというのに、ここは夕方じゃのう'],['b','星の軌道がもどったら朝日が見れますよ']]},
+ {w:c=>1,l:[['b','鳥たちは、どこまで飛んでいくんでしょう'],['j','空の端まで行って、また戻ってくるんじゃ'],['b','空の端ってあるんですか？'],['j','ふぉっふぉっ']]},
+ {w:c=>1,l:[['b','今日は、流れ星がいくつも通りましたよ'],['j','夜更かししとる星じゃな'],['b','いってらっしゃい']]},
+ {w:c=>1,l:[['b','おじいさん、耳のうしろに葉っぱがついてますよ'],['j','それはオシャレじゃ。とらんでくれ'],['b','はいはい、お似合いですよ']]},
+ {w:c=>1,l:[['b','きょうのお茶うけは、げんこつ飴ですよ'],['j','はったい粉に、はとむぎに、麻の実か……ヘルシーじゃの'],['b','Have nice yojo だそうですよ']]},
+ {w:c=>1,l:[['b','きょうのお茶うけは、げんこつ飴ですよ'],['j','はったい粉に、はとむぎに、麻の実か……ヘルシーじゃの'],['b','Have nice yojo だそうですよ']]},
+ {w:c=>1,l:[['b','どくだみとすぎなを干しておきましたよ'],['j','今夜は薬草風呂かのう。岩塩も入れようか'],['b','ええ、風邪はひきはじめが肝心ですから']]},
+ {w:c=>1,l:[['b','きょうは梅醤番茶を淹れましたよ。三年番茶に、梅肉エキスと生姜です'],['j','ほおお、効くのお……'],['b','ばっちし']]},
 ];
 const REACT={
  candleOn:[['b','あら、あたたかい'],['j','ありがたいのう'],['b','火がひとつ増えると、心がひとつ明るくなりますね']],
- candleAll:[['j','おお、ぜんぶ灯った'],['b','まるでお祭りの夜ね']],
+ candleAll:[['j','おお、ぜんぶ灯った'],['b','こんなに部屋があかるい']],
  candleOff:[['j','ふっ……と消えたのう'],['b','煙がのぼっていきますよ']],
  lampOn:[['j','おっ、まぶしい'],['b','文明の灯りですねえ']],
  lampOff:[['b','やっぱり、このくらいの暗さが落ち着きますね']],
@@ -1347,7 +1494,7 @@ const REACT={
  archive:[['b','あら、また来てくださったの'],['j','ここは、あの冬のままじゃよ。ゆっくりしていきなされ']],
 };
 const sayEl={j:$('#sayJ'),b:$('#sayB')};
-function helloLines(){if(SEASON.phase==='newyear')return[['j','あけましておめでとう。もうすこしだけ、ゆっくりしていきなされ'],...(NY_TALK[SEASON.day]||[])];if(SEASON.phase==='archive')return REACT.archive.slice();return REACT.hello.slice()}
+function helloLines(){if(SEASON.phase!=='archive'&&NY_TALK[SEASON.day])return[...REACT.hello.slice(0,1),...NY_TALK[SEASON.day]];if(SEASON.phase==='archive')return REACT.archive.slice();return REACT.hello.slice()}
 function roomCtx(){return{lit:ROOM.state.candles.filter(Boolean).length,lamp:ROOM.state.lamp,win:ROOM.state.window,tea:performance.now()/1000-ROOM.tea<90,rain:Date.now()-(CLOUD?.lastRain||0)<180000,gifts:gifts.size,letters:LETTERS.list.length,bfly:residents.some(o=>o.data.kind==='butterfly'),hour:new Date().getHours()}}
 function queueLines(lines,urgent){if(urgent){ROOM.queue=lines.slice();ROOM.nextAt=0;hideSay()}else ROOM.queue.push(...lines)}
 function react(key,one){const L=REACT[key];if(!L)return;queueLines(one?[L[(Math.random()*L.length)|0]]:L.slice(0,2),true)}
@@ -1375,6 +1522,7 @@ function roomAct(act,i){
  else if(act==='window'){S.window=!S.window;saveRoom();react(S.window?'winOpen':'winClose',true)}
  else if(act==='tea'){logMe('tea');ROOM.tea=performance.now()/1000;react('tea',false)}
  else if(act==='letters'){openLetters()}
+ else if(act==='keep'){openKeep()}
  else if(act==='jiji')react('tapJ',true);else if(act==='baba')react('tapB',true);
 }
 function roomTap(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCamera(ndc,isoCam);
@@ -1386,11 +1534,11 @@ function updateRoom(dt,t){
  ROOM.cand.forEach((c,i)=>{c.lit=lerp(c.lit,S.candles[i]?1:0,dt*4);const f=1+Math.sin(t*11+c.ph)*.08+Math.sin(t*23+c.ph*2)*.05+(Math.random()-.5)*.06;
   c.fl.visible=c.lit>.02;c.fl.scale.set(c.lit,c.lit*f,c.lit);c.fl.rotation.z=breeze*Math.sin(t*2.3+c.ph)*.25;c.gl.material.opacity=.45*c.lit*f;c.L.intensity=2.3*c.lit*f;lit+=c.lit});
  const fl=1+Math.sin(t*7)*.1+Math.sin(t*13.7)*.06;fireL.intensity=3.04*fl;embers.forEach(e=>e.material.color.setRGB(2+Math.sin(t*3+e.userData.ph)*.6,.6+Math.sin(t*2+e.userData.ph)*.15,.18));
- lampMat.emissiveIntensity=lerp(lampMat.emissiveIntensity,S.lamp?1.3:0,dt*6);lampL.intensity=lerp(lampL.intensity,S.lamp?7:0,dt*6);ROOM.bulb.visible=S.lamp;
+ lampMat.emissiveIntensity=lerp(lampMat.emissiveIntensity,S.lamp?.5:0,dt*6);lampL.intensity=lerp(lampL.intensity,S.lamp?3.2:0,dt*6);ROOM.bulb.visible=S.lamp;
  shoji.forEach(g=>{g.position.z=lerp(g.position.z,S.window?g.userData.open:g.userData.z0,dt*2.5)});
  outside.material.map=skyU.tA.value;outside.material.needsUpdate=outside.material.map!==ROOM._lastMap;ROOM._lastMap=outside.material.map;
  ROOM.shojiMat.emissive.copy(PAL.sun).lerp(new THREE.Color('#ffd0a0'),.5);
- winL.color.copy(PAL.sun);winL.intensity=lerp(winL.intensity,S.window?1.25:.38,dt*2);roomHemi.intensity=1.36+lit*.04+(S.lamp?.25:0);
+ winL.color.copy(PAL.sun);winL.intensity=lerp(winL.intensity,S.window?1.25:.38,dt*2);roomHemi.intensity=1.36+lit*.04+(S.lamp?.12:0);
  if(Math.random()<dt*1.4)puff(ROOM.kettle,.1);
  if(now-ROOM.tea<90&&Math.random()<dt*5)puff(TEA.cups[Math.random()<.5?0:1],.06);
  updateSteam(dt,t);
@@ -1440,20 +1588,21 @@ function repliesFor(id){const out=[];const old=LETTERS.replies[id];if(old&&old.m
 function canSend(){return LETTERS.local||canWrite!==false}
 function renderLetters(){
  const box=$('#letList');box.textContent='';
- const L=LETTERS.list.slice().sort((a,b)=>b.at-a.at);$('#letEmpty').hidden=L.length>0;
- for(const it of L){const art=el('article','let');art.append(el('p',null,it.msg),el('small',null,(it.name?'— '+it.name+'　':'')+fmtDate(it.at)));
-  for(const r of repliesFor(it.id)){const d=el('div','rep');d.append(el('p',null,r.msg),el('small',null,(r.name?'— '+r.name+'　':'')+fmtDate(r.at)));art.append(d)}
+ const ALL=LETTERS.list.slice().sort((a,b)=>b.at-a.at);$('#letEmpty').hidden=ALL.length>0;
+ const SHOW=LETTERS.all?ALL.length:5,L=ALL.slice(0,SHOW);const more=$('#letMore');more.hidden=ALL.length<=SHOW;more.textContent='もっと前の手紙（'+(ALL.length-SHOW)+'通）';
+ L.forEach((it,i)=>{const art=el('article','let'+(i>=3?' old':''));art.append(el('p',null,it.msg),el('small',null,(it.name?it.name+'　':'')+fmtDate(it.at)));
+  for(const r of repliesFor(it.id)){const d=el('div','rep');d.append(el('p',null,r.msg),el('small',null,(r.name?r.name+'　':'')+fmtDate(r.at)));art.append(d)}
   if(canSend()){
-   if(!LETTERS.open.has(it.id)){const b=el('button','lnk','返事を書く');b.addEventListener('click',()=>{LETTERS.open.add(it.id);renderLetters()});art.append(b)}
+   if(!LETTERS.open.has(it.id)){const b=el('button','lnk reply-btn','返事を書く');b.addEventListener('click',()=>{LETTERS.open.add(it.id);renderLetters()});art.append(b)}
    else{const dr=LETTERS.drafts[it.id]||(LETTERS.drafts[it.id]={msg:'',name:''});const f=el('div','repform');
-    const ta=el('textarea');ta.maxLength=400;ta.placeholder='返事を書く（400字まで）';ta.value=dr.msg;ta.addEventListener('input',()=>{dr.msg=ta.value;go.disabled=!ta.value.trim()});
+    const ta=el('textarea');ta.maxLength=400;ta.placeholder='返事を書く';ta.value=dr.msg;ta.addEventListener('input',()=>{dr.msg=ta.value;go.disabled=!ta.value.trim()});
     const nm=el('input');nm.type='text';nm.maxLength=20;nm.placeholder='なまえ（なくてもかまいません）';nm.value=dr.name;nm.addEventListener('input',()=>{dr.name=nm.value});
     const row=el('div','row');const cancel=el('button','lnk','やめる');cancel.addEventListener('click',()=>{LETTERS.open.delete(it.id);renderLetters()});
     const go=el('button','go','返事を出す');go.disabled=!dr.msg.trim();
-    go.addEventListener('click',async()=>{const msg=dr.msg.trim().slice(0,400);if(!msg)return;go.disabled=true;
+    go.addEventListener('click',async()=>{if(isArch())return;const msg=dr.msg.trim().slice(0,400);if(!msg)return;go.disabled=true;
      try{await saveRpl({id:uid(),to:it.id,msg,name:dr.name.trim().slice(0,20),at:Date.now()});dr.msg='';LETTERS.open.delete(it.id);renderLetters()}catch(e){go.textContent='うまく出せませんでした';go.disabled=false}});
     row.append(cancel,go);f.append(ta,nm,row);art.append(f)}}
-  box.append(art)}
+  box.append(art)})
 }
 function localStore(){const a=store.get(LOCAL_LET);return a&&Array.isArray(a.list)?a:{list:[],rpl:[]}}
 async function saveLetter(it){logMe('letter');
@@ -1469,14 +1618,16 @@ function connectLetters(){
  db.collection('letters').onSnapshot(s=>{const all=[];for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.items))for(const it of v.items){const c=cleanLetter(it);if(c)all.push(c)}}LETTERS.list=all;renderLetters()},()=>{});
  db.collection('replies').onSnapshot(s=>{const r={};for(const d of s.docs){const v=d.data();if(v&&typeof v.msg==='string')r[d.id]={msg:v.msg.slice(0,400),from:['j','b','jb'].includes(v.from)?v.from:'jb',at:Number(v.at)||0}}LETTERS.replies=r;renderLetters()},()=>{});
  db.collection('rpl').onSnapshot(s=>{const all=[];for(const d of s.docs){const v=d.data();if(v&&Array.isArray(v.items))for(const it of v.items){const c=cleanRpl(it);if(c)all.push(c)}}LETTERS.rpl=all;renderLetters()},()=>{});
- $('#letNote').textContent=canWrite===false?'手紙や返事を出すには、参加できる共有（編集または参加の権限）が必要です。':'手紙と返事は、この島を訪れる人みんなが読めます。だれでも、どの手紙にも返事を書けます。';
+ $('#letNote').textContent=canWrite===false?'手紙や返事を出すには、参加できる共有（編集または参加の権限）が必要です。':'てがみと返事は、この島を訪れる人みんなが読めます。だれでも、どの手紙にも返事を書けます。';
 }
-function openLetters(){renderLetters();openPanel('#pLet')}
+function openLetters(){const open=!!$('#letMsg').value.trim();$('#letForm').hidden=!open;$('#letOpen').hidden=open;LETTERS.all=false;renderLetters();openPanel('#pLet')}
 const letMsg=$('#letMsg'),letGo=$('#letGo');
+$('#letMore').addEventListener('click',()=>{LETTERS.all=true;renderLetters()});
+$('#letOpen').addEventListener('click',()=>{$('#letForm').hidden=false;$('#letOpen').hidden=true;setTimeout(()=>letMsg.focus(),50)});
 letMsg.addEventListener('input',()=>{letGo.disabled=!letMsg.value.trim();$('#letCnt').textContent=`${letMsg.value.length} / 400`});
-letGo.addEventListener('click',async()=>{const msg=letMsg.value.trim().slice(0,400);if(!msg)return;letGo.disabled=true;
+letGo.addEventListener('click',async()=>{if(isArch())return;const msg=letMsg.value.trim().slice(0,400);if(!msg)return;letGo.disabled=true;
  const it={id:uid(),msg,name:$('#letName').value.trim().slice(0,20),at:Date.now()};
- try{await saveLetter(it);letMsg.value='';$('#letCnt').textContent='0 / 400';$('#letNote').textContent='手紙をお預かりしました。続けて何通でも出せます。'}catch(e){$('#letNote').textContent='うまく出せませんでした。参加できる共有で開いているか、確かめてください。';letGo.disabled=false}});
+ try{await saveLetter(it);letMsg.value='';$('#letCnt').textContent='0 / 400';$('#letNote').textContent='てがみをお預かりしました。続けて何通でも出せます。'}catch(e){$('#letNote').textContent='うまく出せませんでした。参加できる共有で開いているか、確かめてください。';letGo.disabled=false}});
 
 $('#bOut').addEventListener('click',exitRoom);
 $('#bGuide').addEventListener('click',()=>openPanel('#pGuide'));
