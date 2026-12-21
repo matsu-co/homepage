@@ -78,6 +78,10 @@ body.in-room #hint{color:#7d6c5e}
 body.in-room #home{display:none}
 body.in-room #ttl img{filter:brightness(.42) sepia(.4)}
 .panel.wide{width:min(470px,calc(100vw - 24px));max-height:min(80dvh,740px);overflow-y:auto;overscroll-behavior:contain}
+#pKeep{background:rgba(250,246,239,.95)!important;color:#4a3d33;box-shadow:0 6px 24px rgba(60,40,20,.12);border-color:rgba(120,95,70,.12)!important;text-shadow:none;padding:14px 14px 10px}
+#pKeep h2{color:#6d5d50}#pKeep .sub{color:#a39384;font-size:10.5px}#pKeep .x{color:#9a8a7c}#pKeep .note{color:#8c7a6a;margin:6px 0 0;min-height:1.4em}
+#pKeep .opt{color:#6d5d50;font-size:10.5px;white-space:nowrap;letter-spacing:0}#pKeep .opt svg{stroke:#7d6a5a}#pKeep .opt:active{background:rgba(120,95,70,.12)}
+body.in-room.ui-open .say{bottom:auto;top:calc(env(safe-area-inset-top) + 58px)}
 #pLet{background:rgba(250,246,239,.95)!important;color:#4a3d33;box-shadow:0 6px 24px rgba(60,40,20,.12);border-color:rgba(120,95,70,.12)!important;text-shadow:none}
 #pLet h2{color:#6d5d50}#pLet #letCount{margin-left:10px;font-size:10.5px;color:#ab9b8c;letter-spacing:.1em}
 #pLet .sub{color:#a39384;font-size:10.5px;margin-bottom:8px}#pLet .x{color:#9a8a7c}#pLet .note{color:#9b8877}
@@ -1085,7 +1089,7 @@ keepOpts.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.
  const before=KEEP.spilled||0;syncKeep(db?remote:localGifts());
  $('#keepMsg').textContent=KEEP_KINDS.find(k=>k.id===what).name+'を置きました。ざるに '+keepCount()+' こ。';
  if(!KEEP_MINE.timer)KEEP_MINE.timer=setTimeout(saveKeeps,1500);
- const t=performance.now()/1000;if(!ROOM.queue.length&&t-keepTalkAt>6){keepTalkAt=t;
+ const t=performance.now()/1000;if(t-keepTalkAt>5){keepTalkAt=t;
   if((KEEP.spilled||0)>before&&before===0)queueLines([['b','あらあら、ざるからこぼれてますよ'],['j','ゆたかじゃのう。ありがたいことじゃ']],true);
   else{const L=KEEP_REACT[what];queueLines([L[(Math.random()*L.length)|0]],true)}}});
 async function saveGift(it){if(isArch())throw new Error('archived');logMe('gift',it.kind);
@@ -1560,7 +1564,15 @@ function placeSay(){return;for(const w of['j','b']){const el=sayEl[w];if(!el.cla
 
 /* ───── 部屋のふるまい ───── */
 function fitIso(){const a=innerWidth/innerHeight,hH=Math.max(3.05,3.1/a);isoCam.left=-hH*a;isoCam.right=hH*a;isoCam.top=hH;isoCam.bottom=-hH;isoCam.updateProjectionMatrix()}
-function placeIso(){const el=.6,d=30,c=new THREE.Vector3(0,1.0,0);isoCam.position.set(c.x+Math.sin(ROOM.yaw)*Math.cos(el)*d,c.y+Math.sin(el)*d,c.z+Math.cos(ROOM.yaw)*Math.cos(el)*d);isoCam.lookAt(c)}
+const _fc=new THREE.Vector3(),_fu=new THREE.Vector3(),_fz=new THREE.Vector3();
+function placeIso(){const el=.6,d=30,c=new THREE.Vector3(0,1.0,0);const k=ROOM.fk||0;
+ const set=p=>{isoCam.position.set(p.x+Math.sin(ROOM.yaw)*Math.cos(el)*d,p.y+Math.sin(el)*d,p.z+Math.cos(ROOM.yaw)*Math.cos(el)*d);isoCam.lookAt(p)};
+ if(k>0.001&&typeof KEEP!=='undefined'){KEEP.g.getWorldPosition(_fz);_fz.y+=.15;set(_fz);isoCam.updateMatrixWorld();_fu.setFromMatrixColumn(isoCam.matrixWorld,1);
+  const Z=1+k*((innerWidth<700?2.6:1.7)-1);isoCam.zoom=Z;isoCam.updateProjectionMatrix();
+  /* ざるが、下のパネルにかくれない高さ（画面の上から3分の1あたり）に来るように */
+  const off=isoCam.top/Z*(innerWidth<700?.3:.2);_fc.copy(_fz).addScaledVector(_fu,-off);c.lerp(_fc,k)}
+ else if(isoCam.zoom!==1){isoCam.zoom=1;isoCam.updateProjectionMatrix()}
+ set(c)}
 fitIso();placeIso();
 function roomAct(act,i){
  const S=ROOM.state;
@@ -1577,6 +1589,7 @@ function roomTap(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFrom
  if(ray.intersectObject(KEEP.g,true).length){openKeep();return}
  const p=ray.intersectObject(pair,true)[0];if(p){let o=p.object;while(o&&o!==ELD.jiji&&o!==ELD.baba)o=o.parent;if(o)roomAct(o===ELD.jiji?'jiji':'baba')}}
 function updateRoom(dt,t){
+ {const tg=document.querySelector('#pKeep.open')?1:0;const k=ROOM.fk||0;if(Math.abs(tg-k)>.001){ROOM.fk=k+(tg-k)*Math.min(1,dt*3.2);if(Math.abs(tg-ROOM.fk)<.002)ROOM.fk=tg;placeIso()}}
  const S=ROOM.state,now=performance.now()/1000,breeze=S.window?1:0;
  let lit=0;
  ROOM.cand.forEach((c,i)=>{c.lit=lerp(c.lit,S.candles[i]?1:0,dt*4);const f=1+Math.sin(t*11+c.ph)*.08+Math.sin(t*23+c.ph*2)*.05+(Math.random()-.5)*.06;
