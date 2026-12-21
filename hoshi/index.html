@@ -151,7 +151,7 @@ input[type=text]{margin-top:8px}
 <section class="panel glass" id="pKeep" aria-label="ざるに置いていく">
  <button class="x" data-close aria-label="閉じる">×</button>
  <h2>ざるに置いていく</h2>
- <p class="sub">じじさま、ばばさまへ。ひとつ選んでください。</p>
+ <p class="sub">じじさま、ばばさまへ。いくつでも、どうぞ。</p>
  <div class="opts" id="keepOpts"></div>
  <p class="note" id="keepMsg"></p>
 </section>
@@ -1020,27 +1020,64 @@ const KEEP_REACT={acorn:[['j','どんぐりか。こまをつくってやろう�
  manju:[['j','おまんじゅうじゃ！'],['b','お茶をいれなおしましょうか']],
  mikan:[['b','みかん。こたつがほしくなりますね'],['j','すじまで食べるのが、わしの流儀じゃ']],
  pineneedle:[['j','松葉か。ふたつでひとつ、じゃのう'],['b','わたしたちみたいですね']]};
-const KEEP_IDS=KEEP_KINDS.map(k=>k.id),KEEP_DAY='yukuhoshi.keepday.v1';
+const KEEP_IDS=KEEP_KINDS.map(k=>k.id),KEEP_CODE={acorn:'a',camellia:'c',manju:'m',mikan:'k',pineneedle:'p'},KEEP_DEC={a:'acorn',c:'camellia',m:'manju',k:'mikan',p:'pineneedle'};
+const KEEP_T0=Date.UTC(2026,11,1);
 const isKeep=x=>x&&x.kind==='keep'&&KEEP_IDS.includes(x.what);
-function trimItems(a){const keeps=a.filter(isKeep);while(keeps.length>5){const o=keeps.shift();a.splice(a.indexOf(o),1)}
- let others=a.filter(x=>!isKeep(x));while(others.length>24){const o=others.shift();a.splice(a.indexOf(o),1)}}
-function syncKeep(list){const seen=new Set();const ks=list.filter(x=>isKeep(x)&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({id:String(x.id).slice(0,40),what:x.what,at:Number(x.at)||0})).sort((a,b)=>b.at-a.at).slice(0,20);
- const sig=ks.map(k=>k.id).join();if(sig===KEEP.sig)return;KEEP.sig=sig;KEEP.list=ks;
- KEEP.inner.clear();ks.slice().reverse().forEach((k,i)=>{const o=KEEP.K[k.what]();const h=hashStr(k.id);const a=i*2.4+(h%100)/100,d=Math.min(.21,.04+Math.sqrt(i)*.055);
-  o.position.set(Math.cos(a)*d,.02+d*.12+Math.floor(i/12)*.035+(k.what==='manju'?.012:0)+(k.what==='mikan'?.02:0),Math.sin(a)*d);o.rotation.y=(h%628)/100;o.scale.setScalar(1.5);KEEP.inner.add(o)})}
+const isKeeps=x=>x&&x.kind==='keeps'&&typeof x.l==='string';
+/* 1台ぶんの「ざるに置いたもの」は、ひとつの記録（kind:'keeps'）に、置いた順に詰めてしまう */
+function parseKeeps(l,own){const out=[];for(const e of l.split(',')){const w=KEEP_DEC[e[0]];const t=parseInt(e.slice(1),36);if(w&&Number.isFinite(t))out.push({what:w,at:KEEP_T0+t*1000,own})}return out}
+function trimItems(a){const ks=a.filter(isKeeps);while(ks.length>1){const o=ks.shift();a.splice(a.indexOf(o),1)}
+ let others=a.filter(x=>!isKeeps(x));while(others.length>29){const o=others.shift();a.splice(a.indexOf(o),1)}}
+const KEEP_MINE={l:'',dirty:false,timer:0};
+function syncKeep(list){let all=[];
+ for(const x of list){if(isKeeps(x))all.push(...parseKeeps(x.l.slice(0,6000),x._own||''));else if(isKeep(x))all.push({what:x.what,at:Number(x.at)||0,own:x._own||''})}
+ if(KEEP_MINE.l&&(KEEP_MINE.dirty||!list.some(x=>isKeeps(x)&&x._own===me))){all=all.filter(k=>db?!(me&&k.own===me):false);all.push(...parseKeeps(KEEP_MINE.l,me||'me'))}
+ all.sort((p,q)=>p.at-q.at||(p.own<q.own?-1:1));buildPile(all.slice(0,600))}
+/* 山盛りに積んで、いっぱいになったら畳にこぼれる */
+const KEEP_H={acorn:.05,camellia:.035,manju:.045,mikan:.075,pineneedle:.014};
+function bowlY(r){const P=[[0,0],[.12,.004],[.22,.018],[.3,.045],[.34,.075]];if(r>=.36)return 0;if(r>=.34)return .085;for(let i=1;i<P.length;i++)if(r<=P[i][0]){const t=(r-P[i-1][0])/(P[i][0]-P[i-1][0]);return P[i-1][1]+t*(P[i][1]-P[i-1][1])+.005}return .08}
+function pileState(){const N=40,S=2.0;return{N,S,cell:S/N,H:new Float32Array(N*N),R:rng(4242),count:0,lastAt:-1,spilled:0,extra:0}}
+function placeKeep(st,k){const {N,S,cell,H,R}=st;const gi=(x,z)=>[Math.floor((x+S/2)/cell),Math.floor((z+S/2)/cell)];
+ const topAt=(x,z,rad)=>{let m=0;const [ci,cj]=gi(x,z),q=Math.ceil(rad/cell);for(let i=ci-q;i<=ci+q;i++)for(let j=cj-q;j<=cj+q;j++)if(i>=0&&j>=0&&i<N&&j<N)m=Math.max(m,H[i*N+j]);return m};
+ const lim=r=>r<.34?.27-r*.42:Math.max(0,.085-(r-.34)*.3);
+ const h=KEEP_H[k.what]*1.5,rad=.045;let best=null;
+ for(let c=0;c<28;c++){const u=R(),a=R()*6.283,r=Math.sqrt(u)*(c<20?.3:.95);const x=Math.cos(a)*r,z=Math.sin(a)*r;if(x>.56||(x<-.62&&z<-.05&&z>-.95))continue;const base=Math.max(bowlY(r),topAt(x,z,rad));
+  const ok=base<=lim(r)+.005;const sc=base+r*.06+(r>.34?.08:0)+(ok?0:5);if(!best||sc<best.s)best={s:sc,x,z,base,r}}
+ const o=KEEP.K[k.what]();o.position.set(best.x,best.base+(k.what==='mikan'?.03:k.what==='manju'?.012:k.what==='acorn'?.02:.004),best.z);o.rotation.y=R()*6.283;if(best.base>.02)o.rotation.x=(R()-.5)*.5;o.scale.setScalar(1.5);
+ const [ci,cj]=gi(best.x,best.z),q=Math.ceil(rad*.8/cell),top=best.base+h*.75;for(let i=ci-q;i<=ci+q;i++)for(let j=cj-q;j<=cj+q;j++)if(i>=0&&j>=0&&i<N&&j<N&&Math.hypot(i-ci,j-cj)*cell<=rad*.8)H[i*N+j]=Math.max(H[i*N+j],top);
+ if(best.r>.36)st.spilled++;st.count++;st.lastAt=k.at;return o}
+function mergeInto3(parts,into){const tmp=new THREE.Group();parts.forEach(p=>tmp.add(p));tmp.updateMatrixWorld(true);
+ const byMat=new Map();tmp.traverse(m=>{if(!m.isMesh)return;const mt=m.material;const key=mt.type+(mt.color?mt.color.getHexString():'')+(mt.map?'M':'')+(mt.flatShading?'F':'')+mt.side+(mt.emissive?mt.emissive.getHexString():'');
+  if(!byMat.has(key))byMat.set(key,{mat:mt,geos:[]});let g=m.geometry.clone().applyMatrix4(m.matrixWorld);if(g.index)g=g.toNonIndexed();for(const n of Object.keys(g.attributes))if(!['position','normal','uv'].includes(n))g.deleteAttribute(n);if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));if(!g.attributes.normal)g.computeVertexNormals();byMat.get(key).geos.push(g)});
+ for(const {mat,geos}of byMat.values()){try{const mg=mergeGeometries(geos);if(mg)into.add(new THREE.Mesh(mg,mat))}catch(e){}geos.forEach(g=>g.dispose())}
+ tmp.traverse(m=>{if(m.geometry)m.geometry.dispose()})}
+function clearGroup(g){for(const c of [...g.children]){g.remove(c);c.traverse(m=>{if(m.geometry)m.geometry.dispose()})}}
+/* 山盛りに積んで、いっぱいになったら畳にこぼれる（ふえた分だけ足す。たまったら、まとめ直す） */
+function buildPile(all){let st=KEEP.st;
+ const extend=st&&all.length>=st.count&&st.count>0&&all[st.count-1].at===st.lastAt&&st.extra<80;
+ if(st&&all.length===st.count&&(!all.length||all[all.length-1].at===st.lastAt)){KEEP.list=all;return}
+ if(extend){for(let i=st.count;i<all.length;i++){KEEP.inner.add(placeKeep(st,all[i]));st.extra++}}
+ else{st=KEEP.st=pileState();clearGroup(KEEP.inner);mergeInto3(all.map(k=>placeKeep(st,k)),KEEP.inner)}
+ KEEP.list=all;KEEP.spilled=st.spilled}
 const keepOpts=$('#keepOpts');
 keepOpts.innerHTML=KEEP_KINDS.map(k=>`<button class="opt" data-k="${k.id}"><svg viewBox="0 0 34 34">${k.svg}</svg>${k.name}</button>`).join('');
-function openKeep(){const done=isArch()||store.get(KEEP_DAY)===dayKey(new Date());$('#keepMsg').textContent=isArch()?'この星はアーカイブになりました。ざるの中を見ることだけができます。':done?'きょうは、もう置いてくれましたね。またあした。':'';keepOpts.querySelectorAll('.opt').forEach(b=>b.disabled=done);openPanel('#pKeep')}
-keepOpts.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||b.disabled||isArch())return;const what=b.dataset.k;
- keepOpts.querySelectorAll('.opt').forEach(x=>x.disabled=true);
- const it={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'keep',what,at:Date.now()};
- try{if(db&&me){const ref=db.doc('gifts/'+me);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?s.data().items.slice():[];items.push(it);trimItems(items);await ref.set({items,at:Date.now()})}
-  else{const a=localGifts();a.push(it);trimItems(a);store.set(LOCAL_GIFTS,a);refreshGifts()}
-  store.set(KEEP_DAY,dayKey(new Date()));logMe('keep');
-  syncKeep([...KEEP.list.map(k=>({...k,kind:'keep'})),it]);
-  $('#keepMsg').textContent=KEEP_KINDS.find(k=>k.id===what).name+'を、ざるに置きました';
-  setTimeout(()=>{closePanels();queueLines(KEEP_REACT[what],true)},1100)}
- catch(err){$('#keepMsg').textContent='うまく置けませんでした。';keepOpts.querySelectorAll('.opt').forEach(x=>x.disabled=false)}});
+function keepCount(){return KEEP.list?KEEP.list.length:0}
+function openKeep(){const a=isArch();$('#keepMsg').textContent=a?'この星はアーカイブになりました。ざるの中を見ることだけができます。':keepCount()?'いま、ざるには '+keepCount()+' こ。':'';keepOpts.querySelectorAll('.opt').forEach(b=>b.disabled=a);openPanel('#pKeep')}
+async function saveKeeps(){KEEP_MINE.timer=0;const l=KEEP_MINE.l;
+ try{if(db&&me){const ref=db.doc('gifts/'+me);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?s.data().items.filter(x=>!isKeeps(x)&&!isKeep(x)):[];items.push({id:'keeps',kind:'keeps',l,at:Date.now()});trimItems(items);await ref.set({items,at:Date.now()})}
+  else{const a=localGifts().filter(x=>!isKeeps(x));a.push({id:'keeps',kind:'keeps',l,at:Date.now()});trimItems(a);store.set(LOCAL_GIFTS,a)}
+  KEEP_MINE.dirty=false}catch(err){$('#keepMsg').textContent='うまく置けませんでした。';}}
+let keepLast=0,keepTalkAt=0;
+keepOpts.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled||isArch())return;const now=Date.now();if(now-keepLast<350)return;keepLast=now;const what=b.dataset.k;
+ if(!KEEP_MINE.l){const mine=(db?remote:localGifts()).find(x=>isKeeps(x)&&(!db||x._own===me));KEEP_MINE.l=mine?mine.l:''}
+ const parts=KEEP_MINE.l?KEEP_MINE.l.split(','):[];parts.push(KEEP_CODE[what]+Math.max(0,Math.floor((now-KEEP_T0)/1000)).toString(36));while(parts.length>400)parts.shift();
+ KEEP_MINE.l=parts.join(',');KEEP_MINE.dirty=true;logMe('keep');
+ const before=KEEP.spilled||0;syncKeep(db?remote:localGifts());
+ $('#keepMsg').textContent=KEEP_KINDS.find(k=>k.id===what).name+'を置きました。ざるに '+keepCount()+' こ。';
+ if(!KEEP_MINE.timer)KEEP_MINE.timer=setTimeout(saveKeeps,1500);
+ const t=performance.now()/1000;if(!ROOM.queue.length&&t-keepTalkAt>6){keepTalkAt=t;
+  if((KEEP.spilled||0)>before&&before===0)queueLines([['b','あらあら、ざるからこぼれてますよ'],['j','ゆたかじゃのう。ありがたいことじゃ']],true);
+  else{const L=KEEP_REACT[what];queueLines([L[(Math.random()*L.length)|0]],true)}}});
 async function saveGift(it){if(isArch())throw new Error('archived');logMe('gift',it.kind);
  if(db&&me){
   const ref=db.doc('gifts/'+me);const s=await ref.get();const items=s.exists&&Array.isArray(s.data().items)?s.data().items.slice():[];
@@ -1413,7 +1450,7 @@ const TEA={cups:[new THREE.Vector3(.75,.17,-.45),new THREE.Vector3(1.0,.17,-.7)]
 /* 餅花 */
 {const m=window.makeNY(THREE).mochibana();m.position.set(1.55,.06,-1.7);room.add(m)}
 /* ざる（置いていくもの） */
-const KEEP={K:window.makeItems(THREE),g:new THREE.Group(),inner:new THREE.Group(),list:[],sig:''};
+const KEEP={K:window.makeItems(THREE),g:new THREE.Group(),inner:new THREE.Group(),list:[],st:null,spilled:0};
 {KEEP.g.position.set(1.95,.06,-.1);KEEP.g.add(KEEP.K.zaru());KEEP.g.add(KEEP.inner);room.add(KEEP.g);hitBox(.62,.3,.62,1.95,.12,-.1,'keep');if(window.__keepPend)syncKeep(window.__keepPend)}
 /* 吊り電灯（和紙のかさ） */
 const lampMat=RM('#f5ead6',.9,{emissive:new THREE.Color('#ffc98a'),emissiveIntensity:0,side:THREE.DoubleSide});
