@@ -75,7 +75,7 @@ body.ui-open .pill,body.ui-open #bGuide2{opacity:0;pointer-events:none}
 .say.on{opacity:1}
 body.in-room .say{color:#4f3f33;text-shadow:none;background:rgba(252,247,240,.92);padding:7px 16px 8px;border-radius:16px;box-shadow:0 2px 12px rgba(70,45,25,.14)}body.in-room .say::before{color:#8c7b6c}
 body.in-room #hint{color:#7d6c5e}
-body.in-room #home{color:#6e5d4f;border-color:rgba(110,90,70,.28);background:rgba(255,250,244,.4)}
+body.in-room #home{display:none}
 body.in-room #ttl img{filter:brightness(.42) sepia(.4)}
 .panel.wide{width:min(470px,calc(100vw - 24px));max-height:min(80dvh,740px);overflow-y:auto;overscroll-behavior:contain}
 #pLet{background:rgba(250,246,239,.95)!important;color:#4a3d33;box-shadow:0 6px 24px rgba(60,40,20,.12);border-color:rgba(120,95,70,.12)!important;text-shadow:none}
@@ -906,7 +906,7 @@ function updateMeteors(dt){
 
 /* ───────── 訪問者の贈りもの ───────── */
 const GIFT_KINDS=[
- {id:'star',name:'流れ星',svg:'<path d="M5 26L22 11"/><circle cx="25" cy="8.5" r="3"/><path d="M9 20l-3-1M13 16l-1-3"/>'},
+ {id:'star',name:'流れ星',svg:'<circle cx="9" cy="25" r="3"/><path d="M14 20L28 6"/>'},
  {id:'firefly',name:'ひかり',svg:'<circle cx="17" cy="17" r="2.5"/><circle cx="17" cy="17" r="7" stroke-opacity=".45"/><circle cx="17" cy="17" r="12" stroke-opacity=".2"/>'},
  {id:'fluff',name:'わたげ',svg:'<path d="M17 18v12"/><path d="M17 18L8 9M17 18l-4-12M17 18V5M17 18l4-12M17 18l9-9M17 18H5M17 18h12"/>'},
  ...['walker','konpeito','butterfly','bird','flower'].map(id=>{const k=KINDS.find(q=>q.id===id);return{id,name:id==='flower'?'花':k.name,svg:k.svg}}),
