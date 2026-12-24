@@ -27,6 +27,11 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;
 .glass{background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(16px) saturate(120%);-webkit-backdrop-filter:blur(16px) saturate(120%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* アクセス数（Google アナリティクス）— 千裕さんのサイトで開いたときだけ */
+if(/(^|\.)matsushimachihiro\.com$/.test(location.hostname)){const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id=G-EREVC7148E';document.head.appendChild(g);
+ window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config','G-EREVC7148E')}
+</script>
 </head>
 <body>
 <style>
@@ -1232,7 +1237,7 @@ const FLY={
  konpeito:{b:'空へ放す',l:'ひかりは、ふわりと空へ。いつか、あなたの窓のあかりにまぎれているかもしれません。',d:30,u:40,s:9}};
 const KN={star:'流れ星',firefly:'ひかり',fluff:'わたげ',walker:'星の住人',konpeito:'ひかり',butterfly:'蝶',bird:'鳥',flower:'花'};
 const MYLOG_KEY='yukuhoshi.mylog.v1';
-function logMe(type,kind){try{const a=store.get(MYLOG_KEY)||[];a.push({t:Date.now(),type,kind:kind||''});while(a.length>300)a.shift();store.set(MYLOG_KEY,a)}catch(e){}}
+function logMe(type,kind){try{if(window.gtag)gtag('event','hoshi_'+type,kind?{kind}:{})}catch(e){}try{const a=store.get(MYLOG_KEY)||[];a.push({t:Date.now(),type,kind:kind||''});while(a.length>300)a.shift();store.set(MYLOG_KEY,a)}catch(e){}}
 const MYLINES={letter:['あなたが手紙を残すのを、そっと見ていた','あなたの手紙が、じじさまとばばさまに届いたらしい'],
  gift:['あなたが新しい{k}を島に置くのを見て、うれしくなった'],res:['あなたが迎えた{k}に、あいさつをした'],
  room:['あなたが小屋に入っていくのを、外から見ていた'],candle:['あなたが灯したろうそくの火が、小屋の窓に映っていた'],tea:['あなたが淹れたお茶の湯気が、窓からのぼっていった']};
